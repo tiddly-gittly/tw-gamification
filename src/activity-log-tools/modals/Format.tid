@@ -17,7 +17,7 @@ footer: <$button message="tm-close-tiddler">{{$:/language/Buttons/Close/Caption}
 
 <<lingo UI/CurrentFormat>>：<$let format={{{ [<logTitle>get[activity-log-type]addprefix[Format/]] }}}><$transclude $variable="lingo" title=<<format>>/></$let>
 
-<$echarts $tiddler="$:/plugins/linonetwo/activity-log-tools/charts/FormatComparison" logTitle=<<logTitle>> $height="350px"/>
+<$echarts $tiddler="$:/plugins/linonetwo/activity-log-tools/charts/FormatComparison.js" logTitle=<<logTitle>> $height="350px"/>
 
 <<lingo UI/ChartHint>>
 

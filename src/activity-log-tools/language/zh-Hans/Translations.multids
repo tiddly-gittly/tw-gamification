@@ -25,7 +25,7 @@ UI/Content: 记录内容
 UI/Action: 操作
 UI/DailyPrecision: 每日次数和游程编码只记录日期与次数，不保留具体时刻。
 UI/Restore: 撤销上次转换
-UI/RestoreHint: 恢复转换前的记录；刷新页面后失效。
+UI/RestoreHint: 下次修改记录或刷新页面前可撤销。
 Format/date: 逐次时间戳
 Format/daily-count: 每日次数
 Format/daily-count-rle: 游程编码
@@ -42,8 +42,6 @@ Chart/Storage: 存储效率
 Chart/Precision: 格式的时刻精度
 Chart/ReadCost: 按天读取简易度
 Chart/Readability: 原始数据可读性
-Chart/Bytes: 字节
-Chart/Size: 实际体积
 Chart/StorageHint: 按当前记录的实际体积比较，越省空间分数越高。
 Chart/PrecisionHint: 时间戳、时间间隔保存具体时刻；每日次数、游程编码保存日期。
 Chart/ReadCostHint: 每日次数直接读取；游程编码先展开；时间戳和间隔需逐条计算。

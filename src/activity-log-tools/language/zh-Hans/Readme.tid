@@ -78,7 +78,7 @@ addActivityToLog(eventLog, event.timestamp)
 
 !!!! getActivityLog
 
-根据提供的标题获取一个记录文件，详见 `IActivityLogFile` 类型，记录内容将存放在一个 ES6 `Map` 里，内容根据文件的具体类型而定。提供的第二个参数其实并没有用上，而只是直接加到了返回的对象里。如果条目不存在，会返回空的 `Map`，你可以照常使用它往里面添加新的东西，然后在存储时再创建相应条目。
+以 `Map` 返回记录内容。已有记录按 `activity-log-type` 字段读取，第二个参数指定新记录的默认格式。
 
 ```ts
 function getActivityLog(logTiddlerTitle: string, logTiddlerType: LogFileTypes): IActivityLogFile | undefined
@@ -139,6 +139,7 @@ const activityLog = getActivityLog(title, logTiddlerType);
 * `activityevents:titles<start>,<end>`：范围内含打卡的日志标题。
 * `activityevents:timestamps<start>,<end>`：打卡时间戳；每日次数使用当天本地零点。
 * `activityevents<start>,<end>`：事件 JSON，同一条记录保留日志标题、时间和次数的对应关系。
+* `activityevents<start>,<end>,<label>`：指定日历中的显示名称，点击后仍打开日志。
 
 ```wikitext
 <$let start="2026-11-01" end="2026-12-01" events={{{ [tag[$:/Tags/ActivityLog]activityevents<start>,<end>] }}}>
@@ -153,9 +154,9 @@ const activityLog = getActivityLog(title, logTiddlerType);
 配合日历插件的 `eventFilter`：
 
 ```wikitext
-<$calendar filter="[all[]limit[0]]" eventFilter="[tag[$:/Tags/ActivityLog]activityevents<calendarStart>,<calendarEnd>]" />
+<$calendar filter="[all[]limit[0]]" eventSources="" eventFilter="[tag[$:/Tags/ActivityLog]activityevents<calendarStart>,<calendarEnd>]" />
 ```
 
 时间戳和时间间隔保留具体时刻，每日次数和游程编码按全天显示次数。转换前只有日期的历史记录按全天显示，转换后的新打卡显示具体时刻。`activity-log-type` 标明存储格式；时间戳和时间间隔日志的 `activity-log-day-counts` 字段保存只有日期的次数。事件索引使用核心条目缓存，日志变动后自动失效；每日次数不展开成多份事件。
 
-撤销转换的数据只保留在内存，页面刷新后清除，不保存备份条目。
+转换前的记录只保存在内存中，下次修改该条目或刷新页面时清除。

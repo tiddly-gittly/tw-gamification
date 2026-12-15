@@ -25,7 +25,7 @@ UI/Content: Records
 UI/Action: Action
 UI/DailyPrecision: Daily counts and run-length encoding store dates and counts, without times.
 UI/Restore: Undo last conversion
-UI/RestoreHint: Restore the record before conversion. Available until this page is reloaded.
+UI/RestoreHint: Undo until the next edit or page reload.
 Format/date: Timestamps
 Format/daily-count: Daily counts
 Format/daily-count-rle: Run-length encoding
@@ -42,8 +42,6 @@ Chart/Storage: Storage efficiency
 Chart/Precision: Time precision
 Chart/ReadCost: Daily lookup ease
 Chart/Readability: Raw data readability
-Chart/Bytes: Bytes
-Chart/Size: Storage size
 Chart/StorageHint: Based on this log: smaller storage scores higher.
 Chart/PrecisionHint: Timestamps and intervals retain times; daily counts and RLE retain dates.
 Chart/ReadCostHint: Daily counts read directly; RLE expands runs; timestamps and intervals require per-event calculation.

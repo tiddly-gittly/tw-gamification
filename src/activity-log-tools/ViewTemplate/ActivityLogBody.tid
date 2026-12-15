@@ -24,7 +24,7 @@ title: $:/plugins/linonetwo/activity-log-tools/ViewTemplate/ActivityLogBody
 
 <$transclude $tiddler="$:/plugins/linonetwo/activity-log-tools/ViewTemplate/ActivityLogToolbar"/>
 
-<$echarts $tiddler="$:/plugins/linonetwo/activity-log-tools/charts/ActivityTrend" logTitle=<<currentTiddler>> $height="300px"/>
+<$echarts $tiddler="$:/plugins/linonetwo/activity-log-tools/charts/ActivityTrend.js" logTitle=<<currentTiddler>> $height="300px"/>
 
 <div class="tw-gamification-activity-log-body">
 <$wikify name="columnsJson" text=<<activity-log-columns>>>

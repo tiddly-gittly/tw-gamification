@@ -1,16 +1,15 @@
-import { IFilterOperator } from 'tiddlywiki';
-const codec = require('../log-file-tools/activityLogCodec');
+import { localDate } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/activityLogCodec.js';
+import { dailySeries } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/activityRange.js';
+import type { IFilterOperator } from 'tiddlywiki';
 
-/** Count any supported log format, including after format conversion. */
-export const dailycountstat = ((source, operator): string[] => {
+/** Count check-ins on one local calendar day, independent of storage format. */
+export const dailycountstat = ((source, { operand }) => {
   const results: string[] = [];
-  const day = operator.operand && operator.operand !== 'today'
-    ? codec.dayKey(codec.localDate(operator.operand))
-    : codec.dayKey(Date.now());
+  const day = !operand || operand === 'today' ? new Date() : localDate(operand);
   source((_tiddler, title) => {
-    const {type, data} = codec.read($tw.wiki, title);
-    results.push(String(codec.decode(data, type).filter((time: number) => codec.dayKey(time) === day).length));
+    results.push(String(dailySeries(title, day, day).counts[0]));
   });
   return results;
 }) satisfies IFilterOperator;
+
 export const medicinecheckinstat = dailycountstat;

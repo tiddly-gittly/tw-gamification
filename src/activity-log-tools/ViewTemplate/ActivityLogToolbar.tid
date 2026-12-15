@@ -12,7 +12,7 @@ title: $:/plugins/linonetwo/activity-log-tools/ViewTemplate/ActivityLogToolbar
   <<lingo UI/ChooseDate>>
 </$button>
 <$button>
-  <$action-sendmessage $message="tm-modal" $param="$:/plugins/linonetwo/activity-log-tools/modals/Format" logTitle=<<logTitle>> dateTitle=<<dateTitle>>/>
+  <$action-sendmessage $message="tm-modal" $param="$:/plugins/linonetwo/activity-log-tools/modals/Format" logTitle=<<logTitle>>/>
   <<lingo UI/ChooseFormat>>
 </$button>
 

@@ -1,21 +1,14 @@
 import { widget as Widget } from '$:/core/modules/widgets/widget.js';
+import { addActivityToLog } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/addActivityToLog.js';
+import { createActivityLog } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/createActivityLog.js';
+import { getActivityLog } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/getActivityLog.js';
 import { IChangedTiddlers, IWidgetEvent } from 'tiddlywiki';
-import { addActivityToLog } from '../log-file-tools/addActivityToLog';
-import { createActivityLog } from '../log-file-tools/createActivityLog';
-import { getActivityLog } from '../log-file-tools/getActivityLog';
-import { LogFileTypes } from '../log-file-types/LogFileTypes';
-
-function toLogFileType(input: string | undefined): LogFileTypes {
-  if (input === LogFileTypes.DailyCountRLE) return LogFileTypes.DailyCountRLE;
-  if (input === LogFileTypes.DailyCount) return LogFileTypes.DailyCount;
-  if (input === LogFileTypes.DayInterval) return LogFileTypes.DayInterval;
-  return LogFileTypes.Date;
-}
+import { LogFileTypes, logType } from '../log-file-types/LogFileTypes';
 
 class ActionCreateActivityLog extends Widget {
   public refresh(changedTiddlers: IChangedTiddlers) {
     const changedAttributes = this.computeAttributes();
-    if ($tw.utils.count(changedAttributes) > 0) {
+    if (Object.keys(changedAttributes).length > 0) {
       this.refreshSelf();
       return true;
     }
@@ -35,7 +28,7 @@ class ActionCreateActivityLog extends Widget {
 
   public execute() {
     this.logTitle = this.getAttribute('$logTitle');
-    this.logType = toLogFileType(this.getAttribute('$logType'));
+    this.logType = logType(this.getAttribute('$logType'));
     this.overwrite = this.getAttribute('$overwrite') === 'yes';
     this.addRecord = ['yes', 'true'].includes(this.getAttribute('$addRecord') ?? '');
     const attributeTimestamp = this.getAttribute('$timestamp');

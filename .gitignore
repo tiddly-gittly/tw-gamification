@@ -147,6 +147,3 @@ wiki/**/$__config_Navigation_openLinkFromOutsideRiver.tid
 # Playwright outputs
 playwright-report/
 test-results/
-
-.preview-activity/
-activity-preview*.png

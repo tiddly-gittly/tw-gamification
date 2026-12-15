@@ -78,7 +78,7 @@ Add one activity record into a log file.
 
 !!!! getActivityLog
 
-Gets a log file based on the provided header, see the `IActivityLogFile` type, and the contents of the log will be stored in an ES6 `Map`, depending on the specific type of the file. The second parameter provided is not actually used, but just added directly to the returned object. If the tiddler doesn't exist, an empty `Map` is returned, which you can use as usual to add new stuff to, and then create the corresponding tiddler when storing it.
+Returns the log entries as a `Map`. The `activity-log-type` field takes precedence over the second argument, which sets the default for a new log.
 
 ```ts
 function getActivityLog(logTiddlerTitle: string, logTiddlerType: LogFileTypes): IActivityLogFile | undefined
@@ -111,6 +111,7 @@ Calculates the number of activities per day for a given time frame. (The followi
 * `activityevents:titles<start>,<end>`: titles of logs containing check-ins in the range.
 * `activityevents:timestamps<start>,<end>`: check-in timestamps; daily counts use the start of their local day.
 * `activityevents<start>,<end>`: event JSON records, keeping each title with its timestamp and count.
+* `activityevents<start>,<end>,<label>`: override the calendar label while keeping the log as the navigation target.
 
 ```wikitext
 <$let start="2026-11-01" end="2026-12-01" events={{{ [tag[$:/Tags/ActivityLog]activityevents<start>,<end>] }}}>
@@ -125,9 +126,9 @@ Multi-valued variables require TiddlyWiki 5.4.0. Each event remains a single JSO
 With the Calendar plugin's `eventFilter` support:
 
 ```wikitext
-<$calendar filter="[all[]limit[0]]" eventFilter="[tag[$:/Tags/ActivityLog]activityevents<calendarStart>,<calendarEnd>]" />
+<$calendar filter="[all[]limit[0]]" eventSources="" eventFilter="[tag[$:/Tags/ActivityLog]activityevents<calendarStart>,<calendarEnd>]" />
 ```
 
 Timestamp and interval formats retain exact times. Daily counts and RLE display all-day counts. Date-only history remains all-day after conversion, while new timed check-ins appear at their recorded times. `activity-log-type` identifies the storage format; `activity-log-day-counts` stores date-only counts in timestamp and interval logs. The event index uses the core's tiddler cache and is invalidated when the log changes; daily counts are not expanded into individual events.
 
-Conversion undo is held in memory until the page is reloaded; no backup tiddler is saved.
+The original log stays in memory until the next edit or page reload.

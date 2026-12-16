@@ -98,11 +98,7 @@ test.describe('ego-store-lite 商店按钮', () => {
     await expect(chart).toBeVisible();
     await expect(chart.locator('canvas')).toHaveCount(1);
 
-    const chartStyle = await chart.evaluate((el: HTMLElement) => {
-      const cs = window.getComputedStyle(el);
-      return { backgroundImage: cs.backgroundImage, backgroundColor: cs.backgroundColor };
-    });
-    expect(chartStyle.backgroundImage).toBe('none');
+    await expect(chart).toHaveCSS('background-image', 'none');
 
     const beforeSeries = await page.evaluate(() => {
       const el = document.querySelector('.ego-store-lite-game-buttons-list-item .gk0wk-echarts-body');

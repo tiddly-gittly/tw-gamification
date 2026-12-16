@@ -6,4 +6,7 @@ allowBuilds:
   dprint: true
   esbuild: true
   svelte-preprocess: true
+  unrs-resolver: true
 
+publicHoistPattern:
+  - '*eslint*'

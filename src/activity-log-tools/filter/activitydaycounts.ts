@@ -1,145 +1,25 @@
-import { getActivityLog } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/getActivityLog';
-import { IFilterOperator, Tiddler } from 'tiddlywiki';
-import { DAY_INTERVAL, LogFileTypes } from '../log-file-types/LogFileTypes';
+import { dailySeries } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/activityRange.js';
+import type { IFilterOperator } from 'tiddlywiki';
 
-/**
- * Output comma separated numbers like the one in `LogFileTypes.DailyCount`.
- * Given a date range, we output the activity count per day. For `LogFileTypes.DailyCount` we simply find the range in the log file and output it. For other file types we need to do some calculation to transform it to `LogFileTypes.DailyCount` before output.
- *
- * ```
- * [[logFileTitle]activitydaycounts<weekstart>,<weekend>[]]
- * ```
- */
-export const activitydaycounts = ((source, operator): string[] => {
+/** Accept a TW timestamp or a relative day, e.g. `[<log>activitydaycounts[-6],[0]]`. */
+function parseDay(value: string) {
+  const date = new Date();
+  if (/^[+-]?\d{1,7}$/.test(value)) date.setDate(date.getDate() + Number(value));
+  else date.setTime($tw.utils.parseDate(value)?.getTime() ?? Number.NaN);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+export const activitydaycounts = ((source, operator) => {
   const results: string[] = [];
-  source(function(tiddler, title) {
-    const [dateStartString, dateEndString] = operator.operands;
-    const rangeAndLogFile = getRangeAndLogFile(tiddler, title, dateStartString, dateEndString);
-    if (rangeAndLogFile === undefined) {
+  const [start, end] = operator.operands.map(parseDay);
+  source((tiddler, title) => {
+    if (!tiddler?.fields['activity-log-type'] || operator.operands.length < 2) {
       results.push('');
       return;
     }
-    const [filterRangeStartDate, filterRangeEndDate, activityLog] = rangeAndLogFile;
-    const { items, type: logTypes } = activityLog;
-    switch (logTypes) {
-      case LogFileTypes.DailyCount: {
-        const dateCounts = new Map<number, number>();
-        (items as Map<string, string>).forEach((rowOfCountsString: string, rowEndDateString: string) => {
-          const rowEndDate = new Date(Number(rowEndDateString.replace(LogFileTypes.DailyCount, '')));
-          rowEndDate.setHours(0, 0, 0, 0);
-          rowOfCountsString.split(',').forEach((item: string, index: number, rowOfCounts: string[]) => {
-            const date = new Date(rowEndDate);
-            date.setDate(rowEndDate.getDate() - (rowOfCounts.length - 1 - index));
-            date.setHours(0, 0, 0, 0);
-            if (date < filterRangeStartDate || date > filterRangeEndDate) return;
-
-            const count = Number(item);
-            const dateKey = date.getTime();
-            dateCounts.set(dateKey, (dateCounts.get(dateKey) ?? 0) + (Number.isInteger(count) ? count : 0));
-          });
-        });
-        results.push(getSortedCount(filterRangeStartDate, filterRangeEndDate, dateCounts));
-        break;
-      }
-
-      case LogFileTypes.Date: {
-        const dateCounts = new Map<number, number>();
-        (items as Map<string, string>).forEach((dateString: string) => {
-          const currentDate = new Date(Number(dateString));
-          if (currentDate >= filterRangeStartDate && currentDate <= filterRangeEndDate) {
-            // Normalize to YYYY-MM-DD to count same day, then use number for key
-            const dateKey = getLocaleDateKey(currentDate);
-            dateCounts.set(dateKey, (dateCounts.get(dateKey) ?? 0) + 1);
-          }
-        });
-        results.push(getSortedCount(filterRangeStartDate, filterRangeEndDate, dateCounts));
-        break;
-      }
-
-      case LogFileTypes.DayInterval: {
-        const dateCounts = new Map<number, number>();
-        (items as Map<string, string>).forEach((intervalsString: string, key: string) => {
-          const lastDateString = key.replace('day-interval', '');
-          const intervals = intervalsString.split(',').map(Number);
-          let currentDate = new Date(Number(lastDateString));
-
-          intervals.reverse().forEach((interval: number) => {
-            // Subtract the interval from the current date to find the event date
-            currentDate = new Date(currentDate.getTime() - interval * DAY_INTERVAL); // Subtract interval days
-            if (currentDate >= filterRangeStartDate && currentDate <= filterRangeEndDate) {
-              // count activities by day, use locale date.
-              // Normalize to YYYY-MM-DD to count same day, then use number for key
-              const dateKey = getLocaleDateKey(currentDate);
-              dateCounts.set(dateKey, (dateCounts.get(dateKey) ?? 0) + 1);
-            }
-          });
-        });
-
-        results.push(getSortedCount(filterRangeStartDate, filterRangeEndDate, dateCounts));
-        break;
-      }
-
-      default: {
-        results.push('');
-      }
-    }
+    const { counts } = start <= end ? dailySeries(title, start, end) : dailySeries(title, end, start);
+    results.push(counts.join(','));
   });
   return results;
 }) satisfies IFilterOperator;
-
-function getRangeAndLogFile(tiddler: Tiddler | undefined, title: string, dateStartString: string | undefined, dateEndString: string | undefined) {
-  const logTiddlerType = tiddler?.fields['activity-log-type'] as LogFileTypes | undefined;
-  if (logTiddlerType === undefined || dateStartString === undefined || dateEndString === undefined) {
-    // activity log file should have a type, if it is not defined, we can't do anything.
-    return undefined;
-  }
-  const activityLog = getActivityLog(title, logTiddlerType);
-  if (activityLog === undefined) {
-    return undefined;
-  }
-  let [dateStart, dateEnd] = [dateStartString, dateEndString].map(twDateString => {
-    if (/^[+-]?\d+$/.test(twDateString) && twDateString.length < 8) {
-      const d = new Date();
-      d.setHours(0, 0, 0, 0); // start of today
-      d.setDate(d.getDate() + Number(twDateString));
-      return d;
-    }
-    const newDate = $tw.utils.parseDate(twDateString);
-    return newDate === null || Number.isNaN(newDate.getTime()) ? new Date() : newDate;
-  });
-
-  // make sure start is smaller than end
-  if (dateStart.getTime() > dateEnd.getTime()) {
-    const temporary = dateStart;
-    dateStart = dateEnd;
-    dateEnd = temporary;
-  }
-  dateStart.setHours(0, 0, 0, 0);
-  dateEnd.setHours(23, 59, 59, 999);
-  return [dateStart, dateEnd, activityLog] as const;
-}
-
-function getSortedCount(filterRangeStartDate: Date, filterRangeEndDate: Date, dateCounts: Map<number, number>) {
-  // Ensure every date in the range is accounted for in dateCounts
-  for (let day = filterRangeStartDate.getTime(); day <= filterRangeEndDate.getTime(); day += 86_400_000) { // Add one day in milliseconds
-    if (!dateCounts.has(day)) {
-      dateCounts.set(day, 0);
-    }
-  }
-  // Convert the dateCounts map to an array, sort by date, extract counts, and join them
-  const sortedCounts = [...dateCounts]
-    .sort(([timeA], [timeB]) => timeA - timeB)
-    .map(([, count]) => count)
-    .join(',');
-  return sortedCounts;
-}
-
-function getLocaleDateKey(date: Date): number {
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1; // getMonth() is zero-indexed
-  const day = date.getDate();
-  // Create a new Date object with the local date components at midnight
-  const localDate = new Date(year, month - 1, day);
-  // Return the timestamp (in milliseconds) of the local date at midnight
-  return localDate.getTime();
-}

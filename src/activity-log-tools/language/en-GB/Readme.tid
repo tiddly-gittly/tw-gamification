@@ -78,7 +78,7 @@ Add one activity record into a log file.
 
 !!!! getActivityLog
 
-Gets a log file based on the provided header, see the `IActivityLogFile` type, and the contents of the log will be stored in an ES6 `Map`, depending on the specific type of the file. The second parameter provided is not actually used, but just added directly to the returned object. If the tiddler doesn't exist, an empty `Map` is returned, which you can use as usual to add new stuff to, and then create the corresponding tiddler when storing it.
+Returns the log entries as a `Map`. The `activity-log-type` field takes precedence over the second argument, which sets the default for a new log.
 
 ```ts
 function getActivityLog(logTiddlerTitle: string, logTiddlerType: LogFileTypes): IActivityLogFile | undefined
@@ -100,5 +100,38 @@ You can use filters to get summaries of logs for visualization and other scenari
 Calculates the number of activities per day for a given time frame. (The following example uses the `weekstart` and `weekend` macros from the [[visualization dashboard plugin|https://tw-cpl.netlify.app/#Plugin_202403161108223]])
 
 ```scss
-[[logFileTitle]activitydaycounts<weekstart>,<weekend>[]]
+[[logFileTitle]activitydaycounts<weekstart>,<weekend>]
 ```
+
+!!!! activitylogrecords
+
+`[<currentTiddler>activitylogrecords[]]` returns a JSON array for the `records` attribute of `$basic-table`, newest first. The `title` column displays the local date and, when available, the time. `count` is the daily total or 1 for a timed check-in.
+
+!! Check-ins in a time range
+
+`activityevents<start>,<end>` returns one JSON string per check-in, or per day for daily-count formats. Each record contains `title`, `timestamp` (UTC TiddlyWiki date), `start`, `allDay`, and `extendedProps.activityCount`. The range includes its start and excludes its end. Use local `YYYY-MM-DD` dates, ISO dates with an offset, or UTC TiddlyWiki dates as bounds.
+
+* `activityevents:titles<start>,<end>`: titles of logs containing check-ins in the range.
+* `activityevents:timestamps<start>,<end>`: check-in timestamps; daily counts use the start of their local day.
+* `activityevents<start>,<end>`: event JSON records, keeping each title with its timestamp and count.
+* `activityevents<start>,<end>,<label>`: override the calendar label while keeping the log as the navigation target.
+
+```wikitext
+<$let start="2026-11-01" end="2026-12-01" events={{{ [tag[$:/Tags/ActivityLog]activityevents<start>,<end>] }}}>
+<$list filter="[(events)]" variable="event">
+<$text text={{{ [<event>jsonget[title]] }}}/> · <$text text={{{ [<event>jsonget[timestamp]] }}}/><br/>
+</$list>
+</$let>
+```
+
+Multi-valued variables require TiddlyWiki 5.4.0. Each event remains a single JSON string because filters return lists of strings.
+
+With the Calendar plugin's `eventFilter` support:
+
+```wikitext
+<$calendar filter="[all[]limit[0]]" eventSources="" eventFilter="[tag[$:/Tags/ActivityLog]activityevents<calendarStart>,<calendarEnd>]" />
+```
+
+Timestamp and interval formats retain exact times. Daily counts and RLE display all-day counts. Date-only history remains all-day after conversion, while new timed check-ins appear at their recorded times. `activity-log-type` identifies the storage format; `activity-log-day-counts` stores date-only counts in timestamp and interval logs. The event index uses the core's tiddler cache and is invalidated when the log changes; daily counts are not expanded into individual events.
+
+In timed formats, `activity-log-day-counts` stores totals as `{"days":{"2026-11-01":3}}`. Only real timestamps go into the dictionary. The original log stays in memory until the next edit or page reload.

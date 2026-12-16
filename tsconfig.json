@@ -5,9 +5,13 @@
     "jsx": "react-jsx",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "paths": {
+      "$:/plugins/linonetwo/activity-log-tools/*": ["./src/activity-log-tools/*"],
+      "src/*": ["./src/*"]
+    },
     "noEmit": true,
     "types": ["node", "tw5-typed"],
     "lib": ["DOM", "ESNext"]
   },
-  "include": ["src", "*.json", "wiki/*.info", "*.mjs", "*.js", "src/**/*.d.ts", "wiki/tiddlers/tests/playwright/**/*.ts"]
+  "include": ["src", "*.json", "wiki/*.info", "*.mjs", "*.js", "src/**/*.d.ts", "wiki/tiddlers/tests/playwright/**/*.ts", "node_modules/tw5-typed/src/modules/utils/utils.d.ts"]
 }

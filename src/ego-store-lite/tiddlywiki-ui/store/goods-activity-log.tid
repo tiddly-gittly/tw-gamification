@@ -1,0 +1,19 @@
+title: $:/plugins/linonetwo/ego-store-lite/tiddlywiki-ui/store/goods-activity-log
+tags: $:/tags/ViewTemplate
+list-after: $:/core/ui/ViewTemplate/body
+
+<$list filter="[<currentTiddler>tag[$:/tags/ego-store-lite/goods]]">
+<$let logTitle={{{ [<currentTiddler>get[activity-log]] ~[<currentTiddler>addsuffix[-Log]] }}}>
+<section class="ego-store-lite-goods-activity-log-panel">
+<h3>活动记录与可视化</h3>
+<$link to=<<logTitle>>><$text text=<<logTitle>>/></$link>
+<div style="height:180px;position:relative">
+<$transclude $tiddler="$:/plugins/linonetwo/ego-store-lite/tiddlywiki-ui/visualization/background/simple-activity-chart"/>
+</div>
+<table class="tc-table"><thead><tr><th>时间</th><th>记录</th></tr></thead>
+<tbody><$list filter="[<logTitle>indexes[]sortan[]]" variable="stamp">
+<tr><td><$text text=<<stamp>>/></td><td><$transclude $tiddler=<<logTitle>> $index=<<stamp>> $output="text/plain"/></td></tr>
+</$list></tbody></table>
+</section>
+</$let>
+</$list>

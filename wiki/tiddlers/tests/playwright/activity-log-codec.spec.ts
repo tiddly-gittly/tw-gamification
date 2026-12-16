@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { countDays, decode, encode, localDate } from '../../../../src/activity-log-tools/log-file-tools/activityLogCodec';
+import { countDays, type DayCounts, decode, encode, localDate } from '../../../../src/activity-log-tools/log-file-tools/activityLogCodec';
 import { type IActivity, LogFileTypes } from '../../../../src/activity-log-tools/log-file-types/LogFileTypes';
 
 const timed = (time: number): IActivity => ({ time, count: 1, allDay: false });
@@ -8,7 +8,7 @@ const sample = [timed(first), timed(first), timed(first + 123), timed(new Date(2
 
 function roundTrip(events: IActivity[], type: LogFileTypes) {
   const { data, dayCounts } = encode(events, type);
-  return decode(data, type, dayCounts ? JSON.parse(dayCounts) as Record<string, number> : {});
+  return decode(data, type, dayCounts ? JSON.parse(dayCounts) as DayCounts : undefined);
 }
 
 for (const source of Object.values(LogFileTypes)) {
@@ -45,4 +45,14 @@ test('an actual noon check-in stays distinct from the date-only total', () => {
   const events = [{ time: day.getTime(), count: 2, allDay: true }, timed(day.setHours(12))];
   expect(roundTrip(events, LogFileTypes.Date)).toEqual(events);
   expect(roundTrip(events, LogFileTypes.DayInterval)).toEqual(events);
+  const noon = String(day.getTime());
+  expect(decode({ 0: noon, 1: noon, 2: noon }, LogFileTypes.Date, { '2026-10-30': 2 })).toEqual(events);
+});
+
+test('timed formats keep large daily totals compact without manufacturing timestamps', () => {
+  const events = [{ time: localDate('2026-10-30').getTime(), count: 1_000_000, allDay: true }];
+  for (const type of [LogFileTypes.Date, LogFileTypes.DayInterval]) {
+    expect(encode(events, type).data).toEqual({});
+    expect(roundTrip(events, type)).toEqual(events);
+  }
 });

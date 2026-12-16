@@ -2,6 +2,8 @@ import { DAY_INTERVAL, type IActivity, isDaily, LogFileTypes } from '../log-file
 
 type Dictionary = Record<string, string>;
 type Counts = Record<string, number>;
+/** Older previews marked synthetic noon timestamps with a bare count map. */
+export type DayCounts = { days: Counts } | Counts;
 
 export function dayKey(time: number | Date) {
   const date = new Date(time);
@@ -51,9 +53,14 @@ function readIntervals(end: number, row: string, times: number[]) {
 }
 
 /** The same chronological records drive charts, filters, conversion and backfill. */
-export function decode(data: Dictionary, type: LogFileTypes, dateOnly: Counts = {}): IActivity[] {
+export function decode(data: Dictionary, type: LogFileTypes, dateOnly?: DayCounts): IActivity[] {
   const times: number[] = [];
   const counts: Counts = {};
+  const placeholders = dateOnly && !('days' in dateOnly) ? dateOnly : undefined;
+  if (dateOnly && 'days' in dateOnly) {
+    if (!dateOnly.days || typeof dateOnly.days !== 'object' || Array.isArray(dateOnly.days)) throw new Error('InvalidCount');
+    Object.assign(counts, dateOnly.days);
+  }
   for (const [key, value] of Object.entries(data)) {
     if (type === LogFileTypes.Date) {
       times.push(Number(value));
@@ -68,15 +75,17 @@ export function decode(data: Dictionary, type: LogFileTypes, dateOnly: Counts = 
   for (const time of times) {
     const date = new Date(time);
     if (!Number.isFinite(date.getTime())) throw new Error('InvalidTimestamp');
-    const key = dayKey(date);
-    // Only the marked copies at noon are placeholders. A real check-in at noon is still timed.
-    if ((counts[key] ?? 0) < dateOnly[key] && time === date.setHours(12, 0, 0, 0)) {
-      counts[key] = (counts[key] ?? 0) + 1;
-    } else {
-      events.push({ time, count: 1, allDay: false });
+    if (placeholders && time === date.setHours(12, 0, 0, 0)) {
+      const key = dayKey(date);
+      if ((counts[key] ?? 0) < placeholders[key]) {
+        counts[key] = (counts[key] ?? 0) + 1;
+        continue;
+      }
     }
+    events.push({ time, count: 1, allDay: false });
   }
   for (const [key, count] of Object.entries(counts)) {
+    if (!Number.isSafeInteger(count) || count < 1) throw new Error('InvalidCount');
     events.push({ time: localDate(key).getTime(), count, allDay: true });
   }
   return events.sort((a, b) => a.time - b.time);
@@ -134,16 +143,13 @@ function encodeIntervals(times: number[]): Dictionary {
   return data;
 }
 
-/** Keep date-only precision across conversions to formats that require a numeric timestamp. */
+/** Store one total per local day, never one synthetic timestamp per check-in. */
 export function encode(events: IActivity[], type: LogFileTypes): { data: Dictionary; dayCounts?: string } {
   if (isDaily(type)) return { data: encodeDaily(countDays(events), type) };
-  const dateOnly = countDays(events.filter(event => event.allDay));
-  const times = events.flatMap(({ time, allDay, count }) => {
-    if (!allDay) return time;
-    return Array<number>(count).fill(new Date(time).setHours(12, 0, 0, 0));
-  }).sort((a, b) => a - b);
+  const dateOnly = events.filter(event => event.allDay);
+  const times = events.filter(event => !event.allDay).map(event => event.time).sort((a, b) => a - b);
   const data = type === LogFileTypes.Date
     ? Object.fromEntries(times.map((time, index) => [index, String(time)]))
     : encodeIntervals(times);
-  return { data, dayCounts: Object.keys(dateOnly).length ? JSON.stringify(dateOnly) : undefined };
+  return { data, dayCounts: dateOnly.length ? JSON.stringify({ days: countDays(dateOnly) }) : undefined };
 }

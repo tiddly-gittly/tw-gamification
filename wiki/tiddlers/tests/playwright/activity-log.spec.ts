@@ -19,6 +19,34 @@ test.beforeEach(async ({ page }) => {
   }, title);
 });
 
+test('invalid action timestamps cannot replace an existing log or silently record now', async ({ page }) => {
+  const result = await page.evaluate(log => {
+    const before = $tw.wiki.getTiddlerText(log);
+    const options = { parentWidget: $tw.rootWidget };
+    $tw.wiki.invokeActionString('<$action-create-activity-log $logTitle=<<log>> $overwrite="yes" $addRecord="yes" $timestamp="invalid"/>', null, { log }, options);
+    $tw.wiki.invokeActionString('<$action-add-activity-to-log $logTitle=<<log>> $timestamp="1e30"/>', null, { log }, options);
+    return { before, after: $tw.wiki.getTiddlerText(log) };
+  }, title);
+  expect(result.after).toBe(result.before);
+});
+
+test('interval logs debounce timed events even after the event cache is cleared', async ({ page }) => {
+  const records = await page.evaluate(log => {
+    const generator = 'Interval generator';
+    $tw.wiki.addTiddler({ title: generator, 'reality-event-type': 'SmallReward', 'activity-log': log });
+    $tw.wiki.invokeActionString('<$action-manage-activity-log $logTitle=<<log>> $operation="convert" $format="day-interval"/>', null, { log }, { parentWidget: $tw.rootWidget });
+    const send = (timestamp: number) => $tw.rootWidget.dispatchEvent({
+      type: 'tm-add-reality-event',
+      paramObject: { generator, timestamp, configs: { 'find-duplicate': 'debounce', 'debounce-duration': 60 } },
+    });
+    send(1704103200001);
+    send(1704103260000);
+    return $tw.wiki.filterTiddlers(`[[${log}]activityevents[]]`);
+  }, title);
+  expect(records).toHaveLength(4);
+  expect(JSON.parse(records[3])).toMatchObject({ start: '2024-01-01T10:01:00.000Z' });
+});
+
 test('range filters keep simultaneous points, exclude the end and invalidate on writes', async ({ page }) => {
   const result = await page.evaluate(log => {
     const query = (suffix: string) => $tw.wiki.filterTiddlers(`[[${log}]activityevents${suffix}[20240101090000000],[20240101100000000]]`);
@@ -81,6 +109,8 @@ test('backfill and conversion use core modals; undo expires on the next edit', a
   await convert.click();
   await modal.getByRole('button', { name: 'Use timestamps' }).click();
   expect((await records()).every(record => (JSON.parse(record) as { allDay: boolean }).allDay)).toBe(true);
+  const rows = await page.evaluate(log => $tw.wiki.filterTiddlers(`[[${log}]activitylogrecords[]]`)[0], title);
+  expect(JSON.parse(rows)).toMatchObject([{ count: 1 }, { count: 3 }, { title: '2023-12-01', count: 1 }]);
   await modal.getByRole('button', { name: 'close', exact: true }).click();
   await yesterday.click();
   await formats.click();

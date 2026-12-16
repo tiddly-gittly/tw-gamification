@@ -1,4 +1,4 @@
-import { countDays, dayKey, decode, localDate } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/activityLogCodec.js';
+import { countDays, type DayCounts, dayKey, decode, localDate } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/activityLogCodec.js';
 import { type IActivity, logType } from '../log-file-types/LogFileTypes';
 
 /** TiddlyWiki invalidates this index when the log changes, including edits outside the widget. */
@@ -7,8 +7,10 @@ export function readEvents(title: string): IActivity[] {
     const log = $tw.wiki.getTiddler(title);
     if (!log) return [];
     const type = logType(log.getFieldString('activity-log-type'));
-    const counts = JSON.parse(log.getFieldString('activity-log-day-counts', '{}')) as Record<string, number>;
-    return decode($tw.wiki.getTiddlerData<Record<string, string>>(title, {}), type, counts);
+    const metadata = log.getFieldString('activity-log-day-counts');
+    const counts = metadata ? $tw.utils.parseJSONSafe<DayCounts | undefined>(metadata) : undefined;
+    if (metadata && (!counts || typeof counts !== 'object' || Array.isArray(counts))) throw new Error('InvalidCount');
+    return decode($tw.wiki.getTiddlerDataCached<Record<string, string>>(title, {}), type, counts);
   });
 }
 

@@ -4,8 +4,10 @@ footer: <$button message="tm-close-tiddler">{{$:/language/Buttons/Close/Caption}
 
 \procedure lingo-base() $:/plugins/linonetwo/activity-log-tools/language/
 
+\function current-format() [<logTitle>get[activity-log-type]] ~[[daily-count]]
+
 \procedure format-action(format)
-<$list filter="[<logTitle>!field:activity-log-type<format>]" variable="ignore" emptyMessage="<<lingo UI/Current $:/plugins/linonetwo/activity-log-tools/language/>>">
+<$list filter="[<current-format>!match<format>]" variable="ignore" emptyMessage="<<lingo UI/Current $:/plugins/linonetwo/activity-log-tools/language/>>">
 <$button>
   <$action-manage-activity-log $operation="convert" $logTitle=<<logTitle>> $format=<<format>>/>
   <$let label={{{ [<format>addprefix[Switch/]] }}}><$transclude $variable="lingo" title=<<label>>/></$let>
@@ -15,7 +17,7 @@ footer: <$button message="tm-close-tiddler">{{$:/language/Buttons/Close/Caption}
 
 <<lingo UI/Log>>：<$link to=<<logTitle>>><$text text=<<logTitle>>/></$link>
 
-<<lingo UI/CurrentFormat>>：<$let format={{{ [<logTitle>get[activity-log-type]addprefix[Format/]] }}}><$transclude $variable="lingo" title=<<format>>/></$let>
+<<lingo UI/CurrentFormat>>：<$let format={{{ [<current-format>addprefix[Format/]] }}}><$transclude $variable="lingo" title=<<format>>/></$let>
 
 <$echarts $tiddler="$:/plugins/linonetwo/activity-log-tools/charts/FormatComparison.js" logTitle=<<logTitle>> $height="350px"/>
 

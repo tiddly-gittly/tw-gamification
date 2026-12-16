@@ -100,7 +100,7 @@ const activityLog = getActivityLog(title, logTiddlerType);
 计算给定的时间范围内每天的活动次数。（下面的例子里使用了来自 [[visualization dashboard 插件|https://tw-cpl.netlify.app/#Plugin_202403161108223]]的`weekstart` 和 `weekend` 宏）
 
 ```tid
-[[logFileTitle]activitydaycounts<weekstart>,<weekend>[]]
+[[logFileTitle]activitydaycounts<weekstart>,<weekend>]
 ```
 
 !!!! 输出格式
@@ -132,6 +132,10 @@ const activityLog = getActivityLog(title, logTiddlerType);
 ```
 
 
+!!!! activitylogrecords
+
+`[<currentTiddler>activitylogrecords[]]` 返回按时间从新到旧排列的 JSON 数组，可直接用于 `$basic-table` 的 `records` 属性。`title` 列显示本地日期和已知的打卡时刻，`count` 列显示每日总数或单次打卡的次数 1。
+
 !! 按时间范围读取打卡
 
 `activityevents<start>,<end>` 返回打卡事件的 JSON 字符串，每日次数格式按天返回。每条记录包含 `title`、`timestamp`（UTC 太微时间戳）、`start`、`allDay` 和 `extendedProps.activityCount`。范围包含开始、不包含结束。参数支持本地 `YYYY-MM-DD` 日期、带时区的 ISO 日期和 UTC 太微时间戳。
@@ -159,4 +163,4 @@ const activityLog = getActivityLog(title, logTiddlerType);
 
 时间戳和时间间隔保留具体时刻，每日次数和游程编码按全天显示次数。转换前只有日期的历史记录按全天显示，转换后的新打卡显示具体时刻。`activity-log-type` 标明存储格式；时间戳和时间间隔日志的 `activity-log-day-counts` 字段保存只有日期的次数。事件索引使用核心条目缓存，日志变动后自动失效；每日次数不展开成多份事件。
 
-转换前的记录只保存在内存中，下次修改该条目或刷新页面时清除。
+时间戳和时间间隔格式用 `activity-log-day-counts` 保存每日总数，例如 `{"days":{"2026-11-01":3}}`。字典只记录真实的打卡时刻。转换前的记录只保存在内存中，下次修改该条目或刷新页面时清除。

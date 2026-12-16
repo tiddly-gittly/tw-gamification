@@ -3,7 +3,7 @@ import { type IActivityLogFile, LogFileTypes, logType } from '../log-file-types/
 /** An existing log owns its format; the caller supplies only the creation default. */
 export function getActivityLog(title: string, fallback: LogFileTypes): IActivityLogFile {
   const tiddler = $tw.wiki.getTiddler(title);
-  const items = $tw.wiki.getTiddlerData<Record<string, string>>(title, {});
+  const items = $tw.wiki.getTiddlerDataCached<Record<string, string>>(title, {});
   return {
     title,
     exists: !!tiddler,

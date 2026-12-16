@@ -1,6 +1,7 @@
 title: $:/plugins/linonetwo/activity-log-tools/language/zh-Hans/
 
-ActivityLog/Table/Key: 时间戳/键值
+ActivityLog/Table/Key: 日期
+ActivityLog/Table/Count: 次数
 ActivityLog/Table/Value: 日志数据
 
 Name: 活动记录工具

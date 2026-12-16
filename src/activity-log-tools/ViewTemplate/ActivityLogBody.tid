@@ -8,18 +8,20 @@ title: $:/plugins/linonetwo/activity-log-tools/ViewTemplate/ActivityLogBody
     "field": "title",
     "title": "<<lingo ActivityLog/Table/Key>>",
     "width": 250,
-    "sort": "number"
+    "sort": true
   },
   {
     "field": "value",
     "title": "<<lingo ActivityLog/Table/Value>>",
     "width": "auto"
+  },
+  {
+    "field": "count",
+    "title": "<<lingo ActivityLog/Table/Count>>",
+    "width": 80,
+    "sort": "number"
   }
 ]
-\end
-
-\procedure activity-log-records()
-[<$list filter="[<currentTiddler>indexes[]]" variable="logKey" join=",">{"title":"<<logKey>>","value":"{{{ [<currentTiddler>getindex<logKey>] }}}"}</$list>]
 \end
 
 <$transclude $tiddler="$:/plugins/linonetwo/activity-log-tools/ViewTemplate/ActivityLogToolbar"/>
@@ -28,15 +30,12 @@ title: $:/plugins/linonetwo/activity-log-tools/ViewTemplate/ActivityLogBody
 
 <div class="tw-gamification-activity-log-body">
 <$wikify name="columnsJson" text=<<activity-log-columns>>>
-<$wikify name="recordsJson" text=<<activity-log-records>>>
 <$basic-table
-  records=<<recordsJson>>
+  records={{{ [<currentTiddler>activitylogrecords[]] }}}
   columns=<<columnsJson>>
   width="100%"
   height="420px"
   search="search-bar-top"
-  sort="-title"
 />
-</$wikify>
 </$wikify>
 </div>

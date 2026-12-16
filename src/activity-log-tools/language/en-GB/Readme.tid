@@ -100,9 +100,12 @@ You can use filters to get summaries of logs for visualization and other scenari
 Calculates the number of activities per day for a given time frame. (The following example uses the `weekstart` and `weekend` macros from the [[visualization dashboard plugin|https://tw-cpl.netlify.app/#Plugin_202403161108223]])
 
 ```scss
-[[logFileTitle]activitydaycounts<weekstart>,<weekend>[]]
+[[logFileTitle]activitydaycounts<weekstart>,<weekend>]
 ```
 
+!!!! activitylogrecords
+
+`[<currentTiddler>activitylogrecords[]]` returns a JSON array for the `records` attribute of `$basic-table`, newest first. The `title` column displays the local date and, when available, the time. `count` is the daily total or 1 for a timed check-in.
 
 !! Check-ins in a time range
 
@@ -131,4 +134,4 @@ With the Calendar plugin's `eventFilter` support:
 
 Timestamp and interval formats retain exact times. Daily counts and RLE display all-day counts. Date-only history remains all-day after conversion, while new timed check-ins appear at their recorded times. `activity-log-type` identifies the storage format; `activity-log-day-counts` stores date-only counts in timestamp and interval logs. The event index uses the core's tiddler cache and is invalidated when the log changes; daily counts are not expanded into individual events.
 
-The original log stays in memory until the next edit or page reload.
+In timed formats, `activity-log-day-counts` stores totals as `{"days":{"2026-11-01":3}}`. Only real timestamps go into the dictionary. The original log stays in memory until the next edit or page reload.

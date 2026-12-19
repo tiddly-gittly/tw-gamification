@@ -1,0 +1,8 @@
+title: $:/plugins/linonetwo/activity-log-tools/agent/Describe
+tags: $:/tags/AI/Prompt/Describe
+plugin: $:/plugins/linonetwo/activity-log-tools
+description: Count habit check-ins and streaks, not plans.
+list: $:/plugins/linonetwo/activity-log-tools/agent/DataSource $:/plugins/linonetwo/activity-log-tools/agent/Actions
+type: text/plain
+
+Count habit check-ins and streaks, not plans.

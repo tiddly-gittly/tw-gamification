@@ -1,0 +1,6 @@
+title: $:/plugins/linonetwo/activity-log-tools/agent/Actions
+tags: $:/tags/AI/Prompt/Actions $:/plugins/linonetwo/activity-log-tools/agent/Describe
+plugin: $:/plugins/linonetwo/activity-log-tools
+type: text/plain
+
+tw_activity_counts returns one count per wiki-host local day, oldest first through today. Sum for check-ins; count positive days for active days. A streak stops at zero and may extend before the window. No exact times, writes or rewards.

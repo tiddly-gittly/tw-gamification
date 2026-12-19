@@ -1,0 +1,7 @@
+title: $:/plugins/linonetwo/activity-log-tools/agent/DataSource
+tags: $:/tags/AI/Prompt/DataSource $:/plugins/linonetwo/activity-log-tools/agent/Describe
+plugin: $:/plugins/linonetwo/activity-log-tools
+type: text/plain
+filter: [tag[$:/Tags/ActivityLog]is[tiddler]!is[system]!is[draft]type[application/x-tiddler-dictionary]has[activity-log-type]sort[title]]
+
+Identify one log by its exact title. A habit's activity-log field points to it; otherwise check the habit title plus -Log. Ask if ambiguous. Use the log codec, not dictionary line counts: daily totals may be compressed or mixed with timed events.

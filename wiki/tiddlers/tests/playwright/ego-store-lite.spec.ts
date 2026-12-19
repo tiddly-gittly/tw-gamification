@@ -121,25 +121,20 @@ test.describe('ego-store-lite 商店按钮', () => {
     expect(JSON.stringify(afterSeries)).toContain('1');
   });
 
-  test('商品条目正文展示对应 ActivityLog 的可视化与表格', async ({ page }) => {
+  test('从商品的历史记录菜单打开日志图表和操作栏', async ({ page }) => {
     await setTiddlerText(page, GOLD_TIDDLER, '10');
     await page.evaluate((logTitle: string) => {
       (window as any).$tw?.wiki?.deleteTiddler(logTitle);
     }, PLAY_GAME_LOG);
 
-    const playGameCard = page.locator('.ego-store-lite-game-buttons-list-item').first();
+    const playGameCard = page.locator(`.ego-store-lite-game-buttons-list-item[data-title="${PLAY_GAME_GOODS}"]`);
     await playGameCard.locator('button').click();
-    await page.waitForTimeout(900);
-
     await playGameCard.hover();
-    await playGameCard.locator('select').selectOption('open');
-    await page.waitForTimeout(900);
-
-    await expect(page.getByRole('heading', { name: PLAY_GAME_GOODS })).toBeVisible();
-    await expect(page.getByText('活动记录与可视化')).toBeVisible();
-    await expect(page.getByText(PLAY_GAME_LOG)).toBeVisible();
-    await expect(page.locator('.ego-store-lite-goods-activity-log-panel .gk0wk-echarts-body')).toHaveCount(1);
-    await expect(page.locator('.ego-store-lite-goods-activity-log-panel table.tc-table tbody tr')).toHaveCount(1);
+    await playGameCard.locator('select').selectOption('activity-log');
+    const log = page.locator(`[data-tiddler-title="${PLAY_GAME_LOG}"]`);
+    await expect(log.locator('.gk0wk-echarts-body canvas')).toBeVisible();
+    await expect(log.getByRole('button', { name: '选择记录格式' })).toBeVisible();
+    await expect(log.locator('.tw-gamification-activity-log-body')).toBeVisible();
   });
 
   test('悬浮时显示编辑菜单按钮', async ({ page }) => {
@@ -150,15 +145,8 @@ test.describe('ego-store-lite 商店按钮', () => {
     const initialOpacity = await editDiv.evaluate((el: HTMLElement) => window.getComputedStyle(el).opacity);
     expect(Number.parseFloat(initialOpacity)).toBe(0);
 
-    // 移动鼠标到卡片中央触发 hover，等待 CSS transition 完成
-    const box = await card.boundingBox();
-    if (!box) throw new Error('card bounding box not found');
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.waitForTimeout(400); // 等待 transition: all 0.3s 完成
-
-    // 悬浮后：编辑按钮应该变为可见（opacity: 1）
-    const hoverOpacity = await editDiv.evaluate((el: HTMLElement) => window.getComputedStyle(el).opacity);
-    expect(Number.parseFloat(hoverOpacity)).toBeGreaterThan(0);
+    await card.hover();
+    await expect(editDiv).toHaveCSS('opacity', '1');
   });
 
   test('点击购买按钮消耗金币并记录活动日志', async ({ page }) => {

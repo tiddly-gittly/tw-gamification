@@ -25,6 +25,7 @@ UI/Format: Format
 UI/Content: Records
 UI/Action: Action
 UI/DailyPrecision: Daily counts and run-length encoding store dates and counts, without times.
+UI/ConfirmTimeLoss: This conversion discards exact check-in times. You can undo it only until the next edit or reload. Continue?
 UI/Restore: Undo last conversion
 UI/RestoreHint: Undo until the next edit or page reload.
 Format/date: Timestamps

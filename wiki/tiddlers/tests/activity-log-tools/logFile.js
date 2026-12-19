@@ -1,6 +1,44 @@
 describe('Activity log file', function() {
   const LOG_TYPE = 'daily-count';
 
+  it('does not replace notes or rewrite logs with invalid rows or date-only metadata', function() {
+    const { getActivityLog } = require('$:/plugins/linonetwo/activity-log-tools/log-file-tools/getActivityLog');
+    const { addActivityToLog } = require('$:/plugins/linonetwo/activity-log-tools/log-file-tools/addActivityToLog');
+    const title = 'ActivityLogInvalidDataTest';
+    const log = { type: 'application/x-tiddler-dictionary', 'activity-log-type': 'date', text: '0: 1704099600000' };
+    for (const fields of [
+      { text: 'Unrelated note' },
+      { ...log, 'activity-log-day-counts': '{"days":' },
+      { ...log, text: '0: 1704099600000\n0: 1704099600001' },
+      { ...log, text: '0: 1704099600000\nbroken' },
+      { ...log, text: '0: ' },
+      { ...log, text: 'day-interval1704099600000: 0,,1', 'activity-log-type': 'day-interval' },
+      { ...log, text: 'daily-count1704099600000: 9007199254740991', 'activity-log-type': 'daily-count' },
+    ]) {
+      $tw.wiki.addTiddler({ title, ...fields });
+      const original = $tw.wiki.getTiddler(title);
+      expect(() => addActivityToLog(getActivityLog(title, LOG_TYPE), 1704099600000)).toThrow();
+      expect($tw.wiki.getTiddler(title)).toBe(original);
+    }
+    $tw.wiki.deleteTiddler(title);
+  });
+
+  it('preserves the last day of a row when DST starts at local midnight', function() {
+    const { decode, encode, localDate } = require('$:/plugins/linonetwo/activity-log-tools/log-file-tools/activityLogCodec.js');
+    const previous = process.env.TZ;
+    try {
+      process.env.TZ = 'America/Sao_Paulo';
+      const days = ['2018-11-03', '2018-11-04', '2018-11-05'].map(key => ({ time: localDate(key).getTime(), allDay: true, count: 1 }));
+      expect(new Date(days[1].time).getHours()).toBe(1);
+      for (const type of ['daily-count', 'daily-count-rle']) {
+        expect(decode(encode(days, type).data, type)).toEqual(days);
+      }
+    } finally {
+      if (previous === undefined) delete process.env.TZ;
+      else process.env.TZ = previous;
+    }
+  });
+
   function getMidnight(dateString) {
     const date = new Date(dateString);
     date.setHours(0, 0, 0, 0);

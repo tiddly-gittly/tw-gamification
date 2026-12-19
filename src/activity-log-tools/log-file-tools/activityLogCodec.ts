@@ -40,7 +40,7 @@ function readDaily(end: number, row: string, counts: Counts) {
 
 /** In newer rows the leading zero denotes the anchor itself. Legacy rows only contain gaps. */
 function readIntervals(end: number, row: string, times: number[]) {
-  const gaps = row.split(',').map(Number);
+  const gaps = row.split(',').map(value => value.trim() ? Number(value) : Number.NaN);
   if (gaps.some(gap => !Number.isFinite(gap) || gap < 0)) throw new Error('InvalidInterval');
   if (gaps[0] === 0) {
     times.push(end);
@@ -57,17 +57,24 @@ export function decode(data: Dictionary, type: LogFileTypes, dateOnly?: DayCount
   const times: number[] = [];
   const counts: Counts = {};
   const placeholders = dateOnly && !('days' in dateOnly) ? dateOnly : undefined;
-  if (dateOnly && 'days' in dateOnly) {
-    if (!dateOnly.days || typeof dateOnly.days !== 'object' || Array.isArray(dateOnly.days)) throw new Error('InvalidCount');
-    Object.assign(counts, dateOnly.days);
+  if (dateOnly) {
+    const totals = 'days' in dateOnly ? dateOnly.days : dateOnly;
+    if (!totals || typeof totals !== 'object' || Array.isArray(totals)) throw new Error('InvalidCount');
+    for (const [key, count] of Object.entries(totals)) {
+      localDate(key);
+      if (!Number.isSafeInteger(count) || count < 1) throw new Error('InvalidCount');
+      if (!placeholders) counts[key] = count;
+    }
   }
   for (const [key, value] of Object.entries(data)) {
     if (type === LogFileTypes.Date) {
+      if (!/^\d+$/.test(key) || !/^-?\d+$/.test(value)) throw new Error('InvalidTimestamp');
       times.push(Number(value));
       continue;
     }
-    const end = Number(key.slice(type.length));
-    if (!key.startsWith(type) || !Number.isFinite(new Date(end).getTime())) throw new Error('InvalidTimestamp');
+    const anchor = key.slice(type.length);
+    const end = Number(anchor);
+    if (!key.startsWith(type) || !/^-?\d+$/.test(anchor) || !Number.isFinite(new Date(end).getTime())) throw new Error('InvalidTimestamp');
     if (type === LogFileTypes.DayInterval) readIntervals(end, value, times);
     else readDaily(end, value, counts);
   }
@@ -96,6 +103,7 @@ export function countDays(events: IActivity[]): Counts {
   for (const { time, count } of events) {
     const key = dayKey(time);
     counts[key] = (counts[key] ?? 0) + count;
+    if (!Number.isSafeInteger(counts[key])) throw new Error('InvalidCount');
   }
   return counts;
 }
@@ -122,7 +130,8 @@ function encodeDaily(counts: Counts, type: LogFileTypes): Dictionary {
     while (keys.at(-1)?.startsWith(last.slice(0, 7))) first = keys.pop()!;
     const values: number[] = [];
     const end = localDate(last);
-    for (const date = localDate(first); date <= end; date.setDate(date.getDate() + 1)) {
+    // A midnight DST jump can carry 01:00 into subsequent days. Compare local dates, not wall-clock times.
+    for (const date = localDate(first); dayKey(date) <= last; date.setDate(date.getDate() + 1)) {
       values.push(counts[dayKey(date)] ?? 0);
     }
     data[`${type}${end.getTime()}`] = type === LogFileTypes.DailyCountRLE ? encodeRuns(values) : values.join(',');

@@ -8,6 +8,7 @@ title: $:/plugins/linonetwo/activity-log-tools/ViewTemplate/ActivityLogToolbar
   <<lingo UI/Yesterday>>
 </$button>
 <$button>
+  <$action-deletetiddler $tiddler=<<dateTitle>>/>
   <$action-sendmessage $message="tm-modal" $param="$:/plugins/linonetwo/activity-log-tools/modals/Backfill" logTitle=<<logTitle>> dateTitle=<<dateTitle>>/>
   <<lingo UI/ChooseDate>>
 </$button>

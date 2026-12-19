@@ -25,6 +25,7 @@ UI/Format: 格式
 UI/Content: 记录内容
 UI/Action: 操作
 UI/DailyPrecision: 每日次数和游程编码只记录日期与次数，不保留具体时刻。
+UI/ConfirmTimeLoss: 转换后将丢失打卡的具体时刻。仅在下次修改日志或刷新页面前可撤销。确定继续吗？
 UI/Restore: 撤销上次转换
 UI/RestoreHint: 下次修改记录或刷新页面前可撤销。
 Format/date: 逐次时间戳

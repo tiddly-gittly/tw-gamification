@@ -96,16 +96,22 @@ test('backfill and conversion use core modals; undo expires on the next edit', a
   expect(before).toHaveLength(5);
   expect(JSON.parse(before[0])).toMatchObject({ start: '2023-12-01', allDay: true });
   await modal.getByRole('button', { name: 'close', exact: true }).click();
+  await article.getByRole('button', { name: 'Log another date' }).click();
+  await expect(input).toHaveValue('');
+  await modal.getByRole('button', { name: 'close', exact: true }).click();
   const formats = article.getByRole('button', { name: 'Choose log format' });
   await formats.click();
   await expect(modal.locator('canvas')).toBeVisible();
   await expect(modal.getByRole('button', { name: 'Use timestamps' })).toHaveCount(0);
   const convert = modal.getByRole('button', { name: 'Use run-length encoding' });
+  page.once('dialog', dialog => dialog.accept());
   await convert.click();
   await expect(convert).toHaveCount(0);
   const undo = modal.getByRole('button', { name: 'Undo last conversion' });
+  await expect(undo).toHaveAttribute('title', 'Undo until the next edit or page reload.');
   await undo.click();
   expect(await records()).toEqual(before);
+  page.once('dialog', dialog => dialog.accept());
   await convert.click();
   await modal.getByRole('button', { name: 'Use timestamps' }).click();
   expect((await records()).every(record => (JSON.parse(record) as { allDay: boolean }).allDay)).toBe(true);
@@ -116,4 +122,19 @@ test('backfill and conversion use core modals; undo expires on the next edit', a
   await formats.click();
   await expect(undo).toHaveCount(0);
   expect(await page.evaluate(log => $tw.wiki.getTiddler(log)?.fields['date-created'], title)).toBe('custom field');
+});
+
+test('cancelling a lossy conversion preserves exact times and shows the localized warning', async ({ page }) => {
+  await page.evaluate(() => $tw.wiki.addTiddler({ title: '$:/language', text: '$:/languages/zh-Hans' }));
+  await page.getByRole('button', { name: '选择记录格式' }).click();
+  const modal = page.locator('.tc-modal');
+  const before = await page.evaluate(log => $tw.wiki.getTiddlerText(log), title);
+  const dialogPromise = page.waitForEvent('dialog');
+  const click = modal.getByRole('button', { name: '切换到每日次数' }).click();
+  const dialog = await dialogPromise;
+  await dialog.dismiss();
+  await click;
+  expect(dialog.message()).toContain('丢失打卡的具体时刻');
+  expect(await page.evaluate(log => $tw.wiki.getTiddlerText(log), title)).toBe(before);
+  await expect(modal.getByRole('button', { name: '撤销上次转换' })).toHaveCount(0);
 });

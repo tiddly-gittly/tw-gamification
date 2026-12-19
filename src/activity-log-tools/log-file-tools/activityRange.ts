@@ -8,7 +8,8 @@ export function readEvents(title: string): IActivity[] {
     if (!log) return [];
     const type = logType(log.getFieldString('activity-log-type'));
     const metadata = log.getFieldString('activity-log-day-counts');
-    const counts = metadata ? $tw.utils.parseJSONSafe<DayCounts | undefined>(metadata) : undefined;
+    // The core defaults to {} on parse errors, which would silently discard all date-only history on the next write.
+    const counts = metadata ? $tw.utils.parseJSONSafe<DayCounts | undefined>(metadata, () => undefined) : undefined;
     if (metadata && (!counts || typeof counts !== 'object' || Array.isArray(counts))) throw new Error('InvalidCount');
     return decode($tw.wiki.getTiddlerDataCached<Record<string, string>>(title, {}), type, counts);
   });
@@ -50,8 +51,8 @@ export function dailySeries(title: string, first: Date, last: Date) {
   const start = new Date(first);
   start.setHours(0, 0, 0, 0);
   const end = new Date(last);
-  end.setHours(0, 0, 0, 0);
   end.setDate(end.getDate() + 1);
+  end.setHours(0, 0, 0, 0);
   const counts = countDays([...inRange(title, dayKey(start), dayKey(end))]);
   const days: string[] = [];
   while (start < end) {

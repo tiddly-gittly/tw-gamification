@@ -1,6 +1,7 @@
 title: $:/plugins/linonetwo/activity-log-tools/agent/DataSource
-tags: $:/tags/AI/Prompt/DataSource $:/plugins/linonetwo/activity-log-tools/agent/Describe
-plugin: $:/plugins/linonetwo/activity-log-tools
+tags: $:/tags/AI/Prompt/DataSource
+language: zh-Hans
+caption: 活动日志的筛选条件和标题
 type: text/plain
 filter: [tag[$:/Tags/ActivityLog]is[tiddler]!is[system]!is[draft]type[application/x-tiddler-dictionary]has[activity-log-type]sort[title]]
 

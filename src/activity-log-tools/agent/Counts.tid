@@ -1,10 +1,10 @@
 title: $:/plugins/linonetwo/activity-log-tools/agent/Counts
 tags: $:/tags/AI/Tool
 name: tw_activity_counts
-description: Daily check-in counts for one exact activity log title over 1–31 local days including today.
+description: 用活动日志的完整标题查询最近 1–31 天的每日打卡次数，按 Wiki 宿主本地日期计算，含今天。
 kind: module
 location: wiki
 module: $:/plugins/linonetwo/activity-log-tools/agent/counts.js
 parameters: {"type":"object","properties":{"log":{"type":"string","minLength":1,"maxLength":256},"days":{"type":"integer","minimum":1,"maximum":31}},"required":["log","days"],"additionalProperties":false}
 
-Read-only. [[Usage and limitations|$:/plugins/linonetwo/activity-log-tools/agent/Actions]]
+只读。[[用法与限制|$:/plugins/linonetwo/activity-log-tools/agent/Actions]]

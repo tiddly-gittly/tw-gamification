@@ -12,6 +12,7 @@ tw.boot.boot(() => {
     assert.ok(wiki.getTiddlersWithTag(`$:/tags/AI/Prompt/${role}`).includes(fields(role).title));
   }
   assert.ok(fields('Describe').text.length < 100);
+  assert.equal(fields('Describe').text.trim(), fields('Describe').description);
   const tool = fields('Counts');
   assert.ok(tool.tags.includes('$:/tags/AI/Tool'));
   assert.equal(tw.modules.titles[tool.module].moduleType, 'tidgi-ai-tool');

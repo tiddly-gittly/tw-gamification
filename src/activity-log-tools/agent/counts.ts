@@ -3,13 +3,13 @@ import type { ITiddlyWiki } from 'tiddlywiki';
 
 export function execute({ log, days }: { log: string; days: number }, { $tw }: { $tw: ITiddlyWiki }) {
   const { wiki } = $tw;
-  if (!Number.isInteger(days) || days < 1 || days > 31) throw new Error('Expected 1–31 days');
+  if (!Number.isInteger(days) || days < 1 || days > 31) throw new Error('天数须为 1 到 31 之间的整数');
   const entry = typeof log === 'string' && log.length <= 256 && wiki.tiddlerExists(log) && wiki.getTiddler(log);
   if (
     !entry || wiki.isSystemTiddler(log) || entry.isDraft() || !entry.hasTag('$:/Tags/ActivityLog') ||
     entry.fields.type !== 'application/x-tiddler-dictionary' || !entry.fields['activity-log-type']
   ) {
-    throw new Error('Expected an existing activity log');
+    throw new Error('请提供已有活动日志的完整标题');
   }
   const end = new Date();
   const start = new Date(end);

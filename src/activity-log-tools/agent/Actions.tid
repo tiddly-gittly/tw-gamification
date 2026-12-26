@@ -3,4 +3,4 @@ tags: $:/tags/AI/Prompt/Actions $:/plugins/linonetwo/activity-log-tools/agent/De
 plugin: $:/plugins/linonetwo/activity-log-tools
 type: text/plain
 
-tw_activity_counts returns one count per wiki-host local day, oldest first through today. Sum for check-ins; count positive days for active days. A streak stops at zero and may extend before the window. No exact times, writes or rewards.
+tw_activity_counts 按 Wiki 宿主的本地日期从早到晚返回 counts，最后一项是今天。求和得打卡次数，非零项数是活跃天数。计算截至今天的连续天数时，从末尾倒数到首个 0；若全为正数，只能说“至少”这么多天。不查具体时刻，不补录或发奖励。

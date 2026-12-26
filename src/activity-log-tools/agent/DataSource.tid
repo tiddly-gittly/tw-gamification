@@ -4,4 +4,4 @@ plugin: $:/plugins/linonetwo/activity-log-tools
 type: text/plain
 filter: [tag[$:/Tags/ActivityLog]is[tiddler]!is[system]!is[draft]type[application/x-tiddler-dictionary]has[activity-log-type]sort[title]]
 
-Identify one log by its exact title. A habit's activity-log field points to it; otherwise check the habit title plus -Log. Ask if ambiguous. Use the log codec, not dictionary line counts: daily totals may be compressed or mixed with timed events.
+用习惯条目的 activity-log 字段定位日志；没有该字段时，核实标题加上 -Log 的条目是否存在。不确定就问用户。日志可能混有压缩的每日汇总和带时间的记录，请用工具解码，不要数文本行。

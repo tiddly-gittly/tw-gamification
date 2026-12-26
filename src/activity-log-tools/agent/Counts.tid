@@ -1,7 +1,7 @@
 title: $:/plugins/linonetwo/activity-log-tools/agent/Counts
 tags: $:/tags/AI/Tool
 name: tw_activity_counts
-description: 用活动日志的完整标题查询最近 1–31 天的每日打卡次数，按 Wiki 宿主本地日期计算，含今天。
+description: 按活动日志完整标题查习惯打卡次数，可统计活跃和连续天数。返回最近 1–31 天的每日次数，按 Wiki 宿主本地日期，含今天。
 kind: module
 location: wiki
 module: $:/plugins/linonetwo/activity-log-tools/agent/counts.js

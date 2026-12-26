@@ -14,6 +14,7 @@ tw.boot.boot(() => {
   assert.ok(fields('Describe').text.length < 100);
   assert.equal(fields('Describe').text.trim(), fields('Describe').description);
   const tool = fields('Counts');
+  for (const term of ['习惯', '打卡', '连续']) assert.ok(tool.description.includes(term));
   assert.ok(tool.tags.includes('$:/tags/AI/Tool'));
   assert.equal(tw.modules.titles[tool.module].moduleType, 'tidgi-ai-tool');
   assert.equal(JSON.parse(tool.parameters).additionalProperties, false);

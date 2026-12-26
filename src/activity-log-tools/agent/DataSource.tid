@@ -4,4 +4,4 @@ plugin: $:/plugins/linonetwo/activity-log-tools
 type: text/plain
 filter: [tag[$:/Tags/ActivityLog]is[tiddler]!is[system]!is[draft]type[application/x-tiddler-dictionary]has[activity-log-type]sort[title]]
 
-用习惯条目的 activity-log 字段定位日志；没有该字段时，核实标题加上 -Log 的条目是否存在。不确定就问用户。日志可能混有压缩的每日汇总和带时间的记录，请用工具解码，不要数文本行。
+已知日志完整标题就直接用。只给习惯名时，在获准读取的习惯条目中查 activity-log；缺失时才核实“习惯标题-Log”。无法核实时请用户提供日志标题，不猜测。日志可能混有压缩汇总和带时间的记录，用工具解码，不数文本行。

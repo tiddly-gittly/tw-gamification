@@ -19,7 +19,12 @@ tw.boot.boot(() => {
     assert.equal(prompt.type, 'text/plain');
     assert.ok(prompt.text.trim());
   }
+  // A host can load the overview by tag without knowing the plugin's file layout.
+  const overview = wiki.filterTiddlers('[all[tiddlers+shadows]tag[$:/tags/AI/Prompt/Describe]!is[draft]]');
+  assert.deepEqual(Array.from(overview, title => wiki.getTiddlerText(title)), [fields('Describe').text]);
   assert.ok(fields('Describe').text.length < 100);
+  assert.match(fields('Describe').text, /31 天.*习惯打卡.*连续天数/);
+  assert.doesNotMatch(fields('Describe').text, /tw_activity_|DataSource|Actions|Tool|\$:\/|filter:/);
   const tool = fields('Counts');
   for (const term of ['习惯', '打卡', '连续']) assert.ok(tool.description.includes(term));
   assert.deepEqual(Array.from(tool.tags), ['$:/tags/AI/Tool']);
@@ -30,6 +35,7 @@ tw.boot.boot(() => {
   assert.equal(schema.type, 'object');
   assert.equal(schema.additionalProperties, false);
   assert.deepEqual(schema.required, ['log', 'days']);
+  assert.ok(fields('Actions').text.includes(`${tool.name}({${schema.required.join(', ')}})`));
   assert.deepEqual(schema.properties.log, { type: 'string', minLength: 1, maxLength: 256 });
   assert.deepEqual(schema.properties.days, { type: 'integer', minimum: 1, maximum: 31 });
   const count = (log, days) => tw.modules.execute(tool.module).execute({ log, days }, { $tw: tw });

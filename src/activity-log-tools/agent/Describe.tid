@@ -1,0 +1,8 @@
+title: $:/plugins/linonetwo/activity-log-tools/agent/Describe
+tags: $:/tags/AI/Prompt/Describe
+plugin: $:/plugins/linonetwo/activity-log-tools
+description: 统计习惯打卡次数、活跃天数和连续天数，不安排计划。
+list: $:/plugins/linonetwo/activity-log-tools/agent/DataSource $:/plugins/linonetwo/activity-log-tools/agent/Actions
+type: text/plain
+
+统计习惯打卡次数、活跃天数和连续天数，不安排计划。

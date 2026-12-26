@@ -1,0 +1,7 @@
+title: $:/plugins/linonetwo/activity-log-tools/agent/DataSource
+tags: $:/tags/AI/Prompt/DataSource $:/plugins/linonetwo/activity-log-tools/agent/Describe
+plugin: $:/plugins/linonetwo/activity-log-tools
+type: text/plain
+filter: [tag[$:/Tags/ActivityLog]is[tiddler]!is[system]!is[draft]type[application/x-tiddler-dictionary]has[activity-log-type]sort[title]]
+
+已知日志完整标题就直接用。只给习惯名时，在获准读取的习惯条目中查 activity-log；缺失时才核实“习惯标题-Log”。无法核实时请用户提供日志标题，不猜测。日志可能混有压缩汇总和带时间的记录，用工具解码，不数文本行。

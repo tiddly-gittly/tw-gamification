@@ -3,4 +3,4 @@ tags: $:/tags/AI/Prompt/Describe
 language: zh-Hans
 type: text/plain
 
-统计最近 1–31 天的习惯打卡次数、活跃天数和连续天数，不安排计划。
+按习惯和日期统计打卡次数、活跃天数和连续天数。

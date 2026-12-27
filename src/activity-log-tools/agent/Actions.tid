@@ -1,9 +1,0 @@
-title: $:/plugins/linonetwo/activity-log-tools/agent/Actions
-tags: $:/tags/AI/Prompt/Actions
-language: zh-Hans
-caption: 连续天数算法与统计窗口
-type: text/plain
-
-用 tw_activity_counts({log, days}) 查询。log 是活动日志的完整标题，不是习惯名；days 是含今天在内的天数。counts 按 Wiki 宿主的本地日期从早到晚排列，最后一项是今天。
-
-求和得打卡次数，非零项数是活跃天数。从末尾倒数到首个 0 得截至今天的连续天数；若全为正数，只能说“至少”这么多天。不查具体时刻，不补录或发奖励。

@@ -1,8 +1,20 @@
 title: $:/plugins/linonetwo/activity-log-tools/agent/DataSource
 tags: $:/tags/AI/Prompt/DataSource
 language: zh-Hans
-caption: 活动日志的筛选条件和标题
+caption: 按习惯和日期统计打卡
 type: text/plain
-filter: [tag[$:/Tags/ActivityLog]is[tiddler]!is[system]!is[draft]type[application/x-tiddler-dictionary]has[activity-log-type]sort[title]]
+filter: [tag[$:/Tags/ActivityLog]is[tiddler]!is[system]!is[draft]type[application/x-tiddler-dictionary]has[activity-log-type]sort[title]] :map[activitydaycounts[-6],[0]addprefix[：]addprefix<currentTiddler>]
 
-已知日志完整标题就直接用。只给习惯名时，在获准读取的习惯条目中查 activity-log；缺失时才核实“习惯标题-Log”。无法核实时请用户提供日志标题，不猜测。日志可能混有压缩汇总和带时间的记录，用工具解码，不数文本行。
+默认列出各日志最近七天（含今天）的每日次数，按 Wiki 本地日期从早到晚排列，没打卡的日期补 0。起止日都包含，今天是 0，昨天是 -1。
+
+查某个习惯时，取习惯条目的 activity-log 字段，未设置则用“习惯标题-Log”。例如查散步在 2026 年 3 月的记录：
+[[散步]get[activity-log]] ~[[散步-Log]] +[tag[$:/Tags/ActivityLog]activitydaycounts[2026-03-01],[2026-03-31]]
+
+已知日志标题可直接查，例如最近 30 天：
+[[散步-Log]activitydaycounts[-29],[0]]
+
+在单个日志的 activitydaycounts 后追加以下算子：
+打卡次数：split[,]sum[]
+活跃天数：split[,]!match[0]count[]
+截至结束日的连续天数：splitregexp[\b0\b]last[]split[,]!match[]count[]
+若整段都有打卡，向前扩查或报告“至少”这么多天。

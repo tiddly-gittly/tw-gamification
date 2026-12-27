@@ -127,6 +127,9 @@ jobs:
       - name: Build Plugins
         run: pnpm run build
 
+      - name: Verify the published activity queries in TiddlyWiki
+        run: node tests/agent.cjs
+
       - name: Build Static Website
         run: pnpm run publish
 

@@ -1,8 +1,10 @@
+import { localDate } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/activityLogCodec.js';
 import { dailySeries } from '$:/plugins/linonetwo/activity-log-tools/log-file-tools/activityRange.js';
 import type { IFilterOperator } from 'tiddlywiki';
 
-/** Accept a TW timestamp or a relative day, e.g. `[<log>activitydaycounts[-6],[0]]`. */
+/** Accept a local YYYY-MM-DD, a TW timestamp or a relative day. */
 function parseDay(value: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return localDate(value);
   const date = new Date();
   if (/^[+-]?\d{1,7}$/.test(value)) date.setDate(date.getDate() + Number(value));
   else date.setTime($tw.utils.parseDate(value)?.getTime() ?? Number.NaN);

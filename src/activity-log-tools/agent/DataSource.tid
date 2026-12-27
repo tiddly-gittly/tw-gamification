@@ -1,12 +1,12 @@
 title: $:/plugins/linonetwo/activity-log-tools/agent/DataSource
 tags: $:/tags/AI/Prompt/DataSource
 language: zh-Hans
-caption: 按习惯和日期统计打卡
-description: 默认查看最近七天，可按习惯和日期范围统计打卡次数、活跃天数和连续天数。
+caption: 查询每日打卡次数
+description: 每条日志返回“日志标题：每日次数”，默认按日期从早到晚列出最近七天（含今天），未打卡记为 0。
 type: text/plain
 filter: [tag[$:/Tags/ActivityLog]is[tiddler]!is[system]!is[draft]type[application/x-tiddler-dictionary]has[activity-log-type]sort[title]] :map[activitydaycounts[-6],[0]addprefix[：]addprefix<currentTiddler>]
 
-默认列出各日志最近七天（含今天）的每日次数，按 Wiki 本地日期从早到晚排列，没打卡的日期补 0。起止日都包含，今天是 0，昨天是 -1。
+activitydaycounts 按 Wiki 本地日期统计，起止日都包含。日期可用 YYYY-MM-DD 或相对天数（今天为 0，昨天为 -1）。
 
 查某个习惯时，取习惯条目的 activity-log 字段，未设置则用“习惯标题-Log”。例如查散步在 2026 年 3 月的记录：
 [[散步]get[activity-log]] ~[[散步-Log]] +[tag[$:/Tags/ActivityLog]activitydaycounts[2026-03-01],[2026-03-31]]

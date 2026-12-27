@@ -13,7 +13,7 @@ describe('Activity log agent prompts', function() {
       expect(prompt.type).toBe('text/plain');
       expect(prompt.text.trim()).toBeTruthy();
     }
-    expect(source.description.trim()).toBeTruthy();
+    expect(source.description).toMatch(/日志标题.*每日次数.*七天.*今天/);
     const overview = wiki.getTiddler(`${plugin}/agent/Describe`).fields;
     expect(wiki.filterTiddlers('[all[tiddlers+shadows]tag[$:/tags/AI/Prompt/Describe]!is[draft]]')).toContain(overview.title);
     expect(overview.text.length).toBeLessThan(100);

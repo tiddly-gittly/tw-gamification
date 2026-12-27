@@ -42,6 +42,23 @@ caption: {{$:/plugins/linonetwo/ego-store-lite/tiddlywiki-ui/icons/store}} <<lin
 <$action-deletetiddler $tiddler=<<drop-down-menu-select-state>>/>
 \end
 
+\procedure after-purchase()
+<$action-add-activity-to-log
+  $logTitle={{{ [<currentTiddler>get[activity-log]] ~[<currentTiddler>addsuffix[-Log]] }}}
+  $logType="daily-count"
+/>
+<$action-setfield $tiddler="$:/state/ego-store-lite/chart-refresh" text="" $timestamp="yes"/>
+<$action-sendmessage
+  $message="tm-notify"
+  $param="$:/plugins/linonetwo/ego-store-lite/tiddlywiki-ui/store/buyGoodsNotification"
+  message={{{ [<currentTiddler>get[purchase-message]] ~[<PurchaseSuccess>] }}}
+/>
+\end
+
+<$wikify name="MissingGame" text="<<lingo ConsumeGoods/MissingHundredDays>>">
+<$wikify name="ConfirmPurchase" text="<<lingo ConsumeGoods/ConfirmHundredDays>>">
+<$wikify name="GoldCaption" text="<<lingo Golds/Caption>>">
+<$wikify name="PurchaseSuccess" text="<<lingo ConsumeGoods/Success>>">
 <$wikify name="NotifyAmountFailed" text="<<lingo ConsumeGoods/NotifyAmountFailed>>">
 <$wikify name="NotifyConditionFailed" text="<<lingo ConsumeGoods/NotifyConditionFailed>>">
 <div class="ego-store-lite-game-buttons-list">
@@ -57,23 +74,28 @@ caption: {{$:/plugins/linonetwo/ego-store-lite/tiddlywiki-ui/icons/store}} <<lin
         <div>…</div>
       </div>
       <$button>
-        <$action-add-activity-to-log 
-          $logTitle={{{ [<currentTiddler>get[activity-log]] ~[<currentTiddler>addsuffix[-Log]] }}} 
-          $logType="daily-count" 
-        />
-        <$action-consume-value-tiddler
-          $tiddler="$:/plugins/linonetwo/ego-store-lite/configs/Golds"
-          $amount={{!!gold-amount}}
-          $notify-amount-failed=<<NotifyAmountFailed>>
-          $notify-condition-failed=<<NotifyConditionFailed>>
-        >
-          <$action-sendmessage
-            $message="tm-notify"
-            $param="$:/plugins/linonetwo/ego-store-lite/tiddlywiki-ui/store/buyGoodsNotification"
-            message={{!!purchase-message}}
-          />
-        </$action-consume-value-tiddler>
-        <$action-setfield $tiddler="$:/state/ego-store-lite/chart-refresh" text="" $timestamp="yes"/>
+        <% if [<currentTiddler>has:field[hd-sku]] [<currentTiddler>has:field[hd-quantity]] %>
+          <$action-buy-hundred-days
+            $product=<<currentTiddler>>
+            $confirm=<<ConfirmPurchase>>
+            $gold=<<GoldCaption>>
+            $missing=<<MissingGame>>
+            $insufficient=<<NotifyAmountFailed>>
+            $failed=<<NotifyConditionFailed>>
+          >
+            <<after-purchase>>
+          </$action-buy-hundred-days>
+        <% else %>
+          <$action-consume-value-tiddler
+            $tiddler="$:/plugins/linonetwo/ego-store-lite/configs/Golds"
+            $amount={{!!gold-amount}}
+            $condition="[<currentTiddler>tag[$:/tags/ego-store-lite/goods]!is[draft]!field:enabled[no]!has:field[hd-sku]!has:field[hd-quantity]]"
+            $notify-amount-failed=<<NotifyAmountFailed>>
+            $notify-condition-failed=<<NotifyConditionFailed>>
+          >
+            <<after-purchase>>
+          </$action-consume-value-tiddler>
+        <% endif %>
         
         <!-- Background visualization chart -->
         <$transclude $tiddler="$:/plugins/linonetwo/ego-store-lite/tiddlywiki-ui/visualization/background/simple-activity-chart"/>
@@ -95,11 +117,18 @@ caption: {{$:/plugins/linonetwo/ego-store-lite/tiddlywiki-ui/icons/store}} <<lin
             </$transclude>
           </h2>
           <p class="ego-store-lite-game-buttons-list-item-reward"><$transclude $field="gold-amount"/> <<lingo Golds/Caption>></p>
+          <% if [<currentTiddler>has[hd-sku]] %>
+            <span><$text text={{!!hd-sku}}/> × <$text text={{!!hd-quantity}}/></span>
+          <% endif %>
         </div>
         <div class="ego-store-lite-game-buttons-list-description"><$transclude $field="description"/></div>
       </$button>
     </div>
   </$list>
 </div>
+</$wikify>
+</$wikify>
+</$wikify>
+</$wikify>
 </$wikify>
 </$wikify>

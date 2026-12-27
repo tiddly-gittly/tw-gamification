@@ -20,20 +20,7 @@ The reality actions created by this plugin are compliant with the Gaming Tiddlyw
 
 Similar to "Reality Action", this plugin also provides forms to display various purchasable goods. You can install merchandise designed by others by installing the plugin, or you can create your own merchandise using the forms provided in the "Create" tag, similar to other gamified to-do applications on the market.
 
-Ordinary items work without any other game and do not create game orders.
-
-!!! Buy Hundred Days resources with gold
-
-# Complete a Reality Action and collect the reward. The store uses the existing `$:/plugins/linonetwo/ego-store-lite/configs/Golds` balance.
-# Create or edit an item, set its price and select a resource and quantity. A pack of three books priced at 2.5 costs 2.5 gold in total. Selecting an ordinary item removes both resource fields.
-# Click the item and check the confirmation dialog. The game startup module must have set `$:/temp/HundredDays/Store` to `1` in this session; opening its layout is unnecessary. Cancellation, invalid items and insufficient funds do not spend gold.
-# Claim the purchase in the game. Save or sync your wiki as usual.
-
-Tag products `$:/tags/ego-store-lite/goods`. Set both `hd-sku` and `hd-quantity`: `money` (coins) and `paper` (writing paper) allow 1–10 units, `books` allows 1–3. Quantities must be positive integers. `gold-amount` is the positive pack price in increments of 0.1 gold.
-
-Each successful payment creates a persistent `HundredDays/Orders/<unique-id>` tiddler tagged `$:/tags/HundredDays/Order`. The entire title is the order ID. `hd-sku`, `hd-quantity`, `hd-cost` and `hd-product` record the resource, units, gold spent and product title. `text` is empty. The store sets `hd-status` to `pending` (paid, awaiting collection). The game sets it to `claimed` after delivery. Keep claimed orders.
-
-The store guards against reentry and rapid repeats within one wiki instance, rechecks the balance and attempts to restore the debit if the order write fails. Sync across tabs or devices is not transactional. Spend from one instance at a time.
+Created items are unique to this game and will not affect other games.
 
 !! Gameplay
 

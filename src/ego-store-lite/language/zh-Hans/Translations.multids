@@ -59,13 +59,6 @@ CreateGoods/Tags/Caption: 标签
 CreateGoods/Tags/Description: 为商品指定标签。
 CreateGoods/GoldAmount/Caption: 金币数量
 CreateGoods/GoldAmount/Description: 指定玩家购买此商品所需的金币数量。
-CreateGoods/Resource: 百日游戏资源
-CreateGoods/Ordinary: 普通商品
-CreateGoods/Money: 钱币
-CreateGoods/Books: 书籍
-CreateGoods/Paper: 稿纸
-CreateGoods/Quantity: 每次发放数量
-CreateGoods/ResourceHint: 每次扣一次商品标价，发放所选数量。购买前请安装 Hundred Days 游戏。
 CreateGoods/PurchaseMessage/Caption: 购买消息
 CreateGoods/PurchaseMessage/Description: 输入购买商品时展示给玩家看的消息。
 CreateGoods/Icon/Caption: 图标
@@ -80,6 +73,4 @@ CreateGoods/Color/Caption: 颜色
 CreateGoods/Color/Description: 选择此商品的主题色，将显示在卡片背景中。
 ConsumeGoods/NotifyAmountFailed: 金币不足，无法购买此商品
 ConsumeGoods/NotifyConditionFailed: 不满足购买条件，无法购买此商品
-ConsumeGoods/ConfirmHundredDays: 确认花费金币购买以下资源？扣款后请在 Hundred Days 游戏中领取。
-ConsumeGoods/MissingHundredDays: 未检测到 Hundred Days 游戏，无法购买，未扣金币。
 ConsumeGoods/Success: 购买成功！

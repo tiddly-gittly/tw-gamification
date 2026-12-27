@@ -2,6 +2,7 @@ title: $:/plugins/linonetwo/activity-log-tools/agent/DataSource
 tags: $:/tags/AI/Prompt/DataSource
 language: zh-Hans
 caption: 按习惯和日期统计打卡
+description: 默认查看最近七天，可按习惯和日期范围统计打卡次数、活跃天数和连续天数。
 type: text/plain
 filter: [tag[$:/Tags/ActivityLog]is[tiddler]!is[system]!is[draft]type[application/x-tiddler-dictionary]has[activity-log-type]sort[title]] :map[activitydaycounts[-6],[0]addprefix[：]addprefix<currentTiddler>]
 

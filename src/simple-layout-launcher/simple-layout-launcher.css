@@ -66,6 +66,11 @@
 	visibility: visible; /* Make it visible on hover */
 	opacity: 1; /* Fade to full opacity */
 }
-.linonetwo-simple-layout-launcher-item a {
+.linonetwo-simple-layout-launcher a {
 	text-decoration: none;
+}
+.linonetwo-simple-layout-launcher-item.tc-chosen {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+	border-radius: 6px;
 }

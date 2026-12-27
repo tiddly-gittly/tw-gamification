@@ -10,8 +10,9 @@ tags: $:/tags/Global
 	\whitespace trim
 	<$linkcatcher to="$:/layout" actions=<<on-click>> >
 		<div class="linonetwo-simple-layout-launcher">
-			<$list filter="[[$:/core/ui/PageTemplate]] [all[tiddlers+shadows]tag[$:/tags/Layout]]">
-				<$set name="chosen-cls" filter="[all[current]compare:eq{$:/layout}]" value="linonetwo-simple-layout-launcher-item tc-chosen" emptyValue="linonetwo-simple-layout-launcher-item">
+			<$let activeLayout={{{ [{$:/layout}has[text]] :else[[$:/core/ui/PageTemplate]] }}}>
+			<$list filter="[[$:/core/ui/PageTemplate]] [all[tiddlers+shadows]tag[$:/tags/Layout]] +[!is[draft]]">
+				<$set name="chosen-cls" filter="[all[current]field:title<activeLayout>]" value="linonetwo-simple-layout-launcher-item tc-chosen" emptyValue="linonetwo-simple-layout-launcher-item">
 					<$link to={{!!title}}>
 						<div class=<<chosen-cls>>>
 							<span class="linonetwo-simple-layout-launcher-icon">
@@ -27,6 +28,7 @@ tags: $:/tags/Global
 					</$link>
 				</$set>
 			</$list>
+			</$let>
 		</div>
 	</$linkcatcher>
 \end

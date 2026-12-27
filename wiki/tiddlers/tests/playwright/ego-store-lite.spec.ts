@@ -225,4 +225,76 @@ test.describe('ego-store-lite 商店按钮', () => {
     // 图标字体大小应该足够大（>= 48px = ~3em for most browsers）
     expect(Number.parseInt(iconStyles.fontSize)).toBeGreaterThan(40);
   });
+
+  test('新建和编辑商品只提供通用字段，编辑保留自定义元数据', async ({ page }) => {
+    const title = 'Fixture/Tea break';
+    const form = page.locator('.ego-store-lite-new-item-container');
+    const labels = form.locator('.ego-store-lite-new-item-field-label');
+    const fields = ['商品的条目名', '展示标题', '描述', '图标', '标签', '购买消息', '金币数量', '启用', '颜色'];
+    const save = page.locator('.ego-store-lite-create-modal-buttons button').last();
+
+    await page.locator('.ego-store-lite-container .tc-tab-buttons button').filter({ hasText: '创建' }).first().click();
+    await page.locator('.ego-store-lite-create-button').filter({ hasText: '创建商品' }).click();
+    await expect(labels).toHaveText(fields);
+    await form.locator('input.ego-store-lite-new-item-field-input').first().fill(title);
+    await form.locator('input[type="number"]').fill('2');
+    await save.click();
+
+    const card = page.locator(`.ego-store-lite-game-buttons-list-item[data-title="${title}"]`);
+    await expect(card).toBeVisible();
+    await page.evaluate(title => $tw.wiki.setText(title, 'catalog-reference', undefined, 'shelf-1'), title);
+    await card.hover();
+    await card.locator('select').selectOption('edit');
+    await expect(labels).toHaveText(fields);
+    await expect(form.locator('input[type="number"]')).toHaveValue('2');
+    await form.locator('input[type="number"]').fill('3');
+    await save.click();
+    await expect(card.locator('.ego-store-lite-game-buttons-list-item-reward')).toHaveText('3 金币');
+    expect(await getTiddlerField(page, title, 'catalog-reference')).toBe('shelf-1');
+  });
+
+  test('零余额打卡领奖后按标价购买普通商品，只新增购买日志', async ({ page }) => {
+    const action = 'Fixture/Take a walk';
+    const product = 'Fixture/Coffee';
+    const log = `${product}-Log`;
+    await page.evaluate(({ action, gold, product }) => {
+      $tw.wiki.setText(gold, 'text', undefined, '0.0');
+      $tw.wiki.addTiddler({
+        title: action,
+        tags: ['$:/Tags/Gamification/RealityAction'],
+        'reality-event-type': 'SmallReward',
+        'reality-event-amount': '3',
+        'activity-log': `${action}-Log`,
+        'activity-log-type': 'daily-count',
+        text: '',
+      });
+      $tw.wiki.addTiddler({
+        title: product,
+        tags: ['$:/tags/ego-store-lite/goods'],
+        'gold-amount': '2.5',
+        'purchase-message': '享用咖啡吧',
+        text: '',
+      });
+    }, { action, gold: GOLD_TIDDLER, product });
+    const balance = () => getTiddlerField(page, GOLD_TIDDLER, 'text');
+    const buy = page.locator(`.ego-store-lite-game-buttons-list-item[data-title="${product}"] button`);
+    await buy.click();
+    await expect(page.locator('.tc-notification').last()).toContainText('金币不足');
+    expect(await balance()).toBe('0.0');
+    expect(await page.evaluate(title => $tw.wiki.tiddlerExists(title), log)).toBe(false);
+
+    const tabs = page.locator('.ego-store-lite-container .tc-tab-buttons button');
+    await tabs.filter({ hasText: '打卡行动列表' }).first().click();
+    await page.locator(`.ego-store-lite-game-buttons-list-item[data-title="${action}"] button`).click();
+    await page.locator('.receive-reward-button.has-rewards').click();
+    await expect.poll(balance).toBe('3.0');
+    await tabs.filter({ hasText: '商店' }).first().click();
+    const titles = () => page.evaluate(() => $tw.wiki.filterTiddlers('[all[tiddlers]!is[system]]'));
+    const before = new Set(await titles());
+    await buy.click();
+    await expect(page.locator('.tc-notification').last()).toContainText('享用咖啡吧');
+    expect(await balance()).toBe('0.5');
+    expect((await titles()).filter(title => !before.has(title))).toEqual([log]);
+    expect(await getTiddlerField(page, log, 'activity-log-type')).toBe('daily-count');
+  });
 });

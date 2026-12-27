@@ -3,13 +3,6 @@ title: $:/plugins/linonetwo/ego-store-lite/tiddlywiki-ui/create/modal/create-goo
 \import [[$:/core/ui/EditTemplate/tags]]
 \procedure lingo-base() $:/plugins/linonetwo/ego-store-lite/language/
 \function temp-tiddler-draft-title() [<temp-tiddler>get[draft.title]]
-\procedure change-resource()
-<% if [<temp-tiddler>has[hd-sku]] %>
-  <$action-setfield $tiddler=<<temp-tiddler>> hd-quantity="1"/>
-<% else %>
-  <$action-deletefield $tiddler=<<temp-tiddler>> hd-sku hd-quantity/>
-<% endif %>
-\end
 
 <div class="ego-store-lite-new-item-container">
   <div class="ego-store-lite-new-item-field">
@@ -55,30 +48,6 @@ title: $:/plugins/linonetwo/ego-store-lite/tiddlywiki-ui/create/modal/create-goo
     <$edit-text tag=input type=number tiddler=<<temp-tiddler>> field="gold-amount" class="ego-store-lite-new-item-field-input"/>
     <span class="ego-store-lite-new-item-field-description"><<lingo CreateGoods/GoldAmount/Description>></span>
   </div>
-
-  <div class="ego-store-lite-new-item-field">
-    <span class="ego-store-lite-new-item-field-label"><<lingo CreateGoods/Resource>></span>
-    <$select tiddler=<<temp-tiddler>> field="hd-sku" default="" actions=<<change-resource>> class="ego-store-lite-new-item-field-input" data-field="hd-sku">
-      <option value=""><<lingo CreateGoods/Ordinary>></option>
-      <option value="money"><<lingo CreateGoods/Money>></option>
-      <option value="books"><<lingo CreateGoods/Books>></option>
-      <option value="paper"><<lingo CreateGoods/Paper>></option>
-    </$select>
-    <span class="ego-store-lite-new-item-field-description"><<lingo CreateGoods/ResourceHint>></span>
-  </div>
-
-  <% if [<temp-tiddler>has[hd-sku]] %>
-    <div class="ego-store-lite-new-item-field">
-      <span class="ego-store-lite-new-item-field-label"><<lingo CreateGoods/Quantity>></span>
-      <$let maximum={{{ [<temp-tiddler>get[hd-sku]match[books]then[3]else[10]] }}}>
-        <$select tiddler=<<temp-tiddler>> field="hd-quantity" class="ego-store-lite-new-item-field-input" data-field="hd-quantity">
-          <$list filter="[range[1],<maximum>]" variable="quantity">
-            <option value=<<quantity>>><$text text=<<quantity>>/></option>
-          </$list>
-        </$select>
-      </$let>
-    </div>
-  <% endif %>
 
   <div class="ego-store-lite-new-item-field">
     <span class="ego-store-lite-new-item-field-label"><<lingo CreateGoods/Enabled/Caption>></span>

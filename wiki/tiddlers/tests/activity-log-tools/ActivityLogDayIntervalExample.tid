@@ -1,4 +1,5 @@
 title: ActivityLogDayIntervalExample
+tags: $:/Tags/ActivityLog
 type: application/x-tiddler-dictionary
 activity-log-type: day-interval
 hide-body: yes

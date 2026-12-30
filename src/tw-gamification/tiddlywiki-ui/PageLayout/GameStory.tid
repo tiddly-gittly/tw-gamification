@@ -4,6 +4,11 @@ title: $:/plugins/linonetwo/tw-gamification/tiddlywiki-ui/PageLayout/GameStory
 
 <$GameWikiProvider>
 
-  <$transclude $variable={{$:/plugins/linonetwo/tw-gamification/configs/DefaultGame}} />
+  <$list filter="[{$:/plugins/linonetwo/tw-gamification/configs/DefaultGame}!is[blank]] ~[all[shadows+tiddlers]tag[$:/tags/linonetwo/tw-gamification/Game]get[text]!is[blank]first[]]" variable="game">
+    <$transclude $variable=<<game>>/>
+    <$list-empty>
+      <$link to="$:/plugins/linonetwo/tw-gamification/config"><<lingo Configs/DefaultGame/Description $:/plugins/linonetwo/tw-gamification/language/>></$link>
+    </$list-empty>
+  </$list>
 
 </$GameWikiProvider>

@@ -1,0 +1,6 @@
+title: $:/plugins/linonetwo/activity-log-tools/agent/Describe
+tags: $:/tags/AI/Prompt/Describe
+language: zh-Hans
+type: text/plain
+
+按习惯和日期统计打卡次数、活跃天数和连续天数。

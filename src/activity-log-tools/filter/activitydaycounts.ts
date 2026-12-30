@@ -12,9 +12,13 @@ function parseDay(value: string) {
   return date;
 }
 
+/** `[<log>activitydaycounts[-6],[0]]` or `[<log>activitydaycounts<startDate>,<endDate>]` (both days inclusive). */
 export const activitydaycounts = ((source, operator) => {
   const results: string[] = [];
-  const [start, end] = operator.operands.map(parseDay);
+  const [startDate, endDate] = operator.operands;
+  const end = parseDay(endDate || '0');
+  const start = startDate ? parseDay(startDate) : new Date(end);
+  if (!startDate) start.setDate(start.getDate() - 6);
   source((tiddler, title) => {
     if (!tiddler?.fields['activity-log-type'] || operator.operands.length < 2) {
       results.push('');

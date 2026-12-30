@@ -1,0 +1,6 @@
+title: $:/plugins/linonetwo/tw-gamification/agent/Describe
+tags: $:/tags/AI/Prompt/Describe
+language: zh-Hans
+type: text/plain
+
+打开游戏布局，进入当前知识库配置的默认游戏。

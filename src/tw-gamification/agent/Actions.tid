@@ -1,0 +1,10 @@
+title: $:/plugins/linonetwo/tw-gamification/agent/Actions
+tags: $:/tags/AI/Prompt/Actions
+caption: 打开游戏布局
+description: 将当前 Wiki 切换到游戏布局并收起侧边栏，无需参数。
+language: zh-Hans
+parameters: {"type":"object","properties":{},"additionalProperties":false}
+type: text/vnd.tiddlywiki
+
+<$action-setfield $tiddler="$:/layout" text="$:/plugins/linonetwo/tw-gamification/tiddlywiki-ui/PageLayout/GameLayout"/>
+<$action-setfield $tiddler="$:/state/sidebar" text="no"/>

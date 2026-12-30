@@ -5,10 +5,7 @@ description: <<lingo GoToGameLayoutButton/Description $:/plugins/linonetwo/tw-ga
 \procedure lingo-base() $:/plugins/linonetwo/tw-gamification/language/
 \whitespace trim
 <$wikify name="tooltip" text="""<<lingo GoToGameLayoutButton/Description>>""">
-  <$button tooltip=<<tooltip>> aria-label=<<lingo Name>> class=<<tv-config-toolbar-class>>>
-    <$action-setfield $tiddler="$:/layout" text="$:/plugins/linonetwo/tw-gamification/PageLayout/GameLayout"/>
-    <$action-setfield $tiddler="$:/state/sidebar" text="no"/>
-
+  <$button tooltip=<<tooltip>> aria-label=<<lingo Name>> class=<<tv-config-toolbar-class>> actions={{$:/plugins/linonetwo/tw-gamification/agent/Actions}}>
     <$list filter="[<tv-config-toolbar-icons>match[yes]]">
       {{$:/plugins/linonetwo/tw-gamification/tiddlywiki-ui/GameLayoutImage}}
     </$list>

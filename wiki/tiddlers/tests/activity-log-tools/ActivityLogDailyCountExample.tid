@@ -1,4 +1,5 @@
 title: ActivityLogDailyCountExample
+tags: $:/Tags/ActivityLog
 type: application/x-tiddler-dictionary
 activity-log-type: daily-count
 hide-body: yes
